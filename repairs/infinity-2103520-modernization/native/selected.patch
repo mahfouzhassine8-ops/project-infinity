@@ -1,0 +1,82 @@
+--- a/xbmc/application/Application.cpp
++++ b/xbmc/application/Application.cpp
+@@ -652,13 +652,14 @@
+   CDatabaseManager &databaseManager = m_ServiceManager->GetDatabaseManager();
+ 
+-  CEvent event(true);
+-  CServiceBroker::GetJobManager()->SubmitForCheckpoint("native_databases", "database-initialization", [&databaseManager, &event]() {
++  // Set() still accesses the event after notifying the initialization thread.
++  auto event = std::make_shared<CEvent>(true);
++  CServiceBroker::GetJobManager()->SubmitForCheckpoint("native_databases", "database-initialization", [&databaseManager, event]() {
+     databaseManager.Initialize();
+-    event.Set();
++    event->Set();
+   });
+ 
+   std::string localizedStr = g_localizeStrings.Get(24150);
+   int iDots = 1;
+-  while (!event.Wait(1000ms))
++  while (!event->Wait(1000ms))
+   {
+     if (databaseManager.IsUpgrading())
+@@ -674,13 +675,13 @@
+   // Initialize GUI font manager to build/update fonts cache
+   //! @todo Move GUIFontManager into service broker and drop the global reference
+-  event.Reset();
++  event->Reset();
+   GUIFontManager& guiFontManager = g_fontManager;
+-  CServiceBroker::GetJobManager()->Submit([&guiFontManager, &event]() {
++  CServiceBroker::GetJobManager()->Submit([&guiFontManager, event]() {
+     guiFontManager.Initialize();
+-    event.Set();
++    event->Set();
+   });
+   localizedStr = g_localizeStrings.Get(39175);
+   iDots = 1;
+-  while (!event.Wait(1000ms))
++  while (!event->Wait(1000ms))
+   {
+     if (g_fontManager.IsUpdating())
+@@ -711,5 +712,5 @@
+ 
+     std::vector<AddonInfoPtr> incompatibleAddons;
+-    event.Reset();
++    event->Reset();
+ 
+     // Addon migration
+@@ -719,15 +720,15 @@
+       {
+         CServiceBroker::GetJobManager()->Submit(
+-            [&event, &incompatibleAddons]() {
++            [event, &incompatibleAddons]() {
+               if (CServiceBroker::GetRepositoryUpdater().CheckForUpdates())
+                 CServiceBroker::GetRepositoryUpdater().Await();
+ 
+               incompatibleAddons = CServiceBroker::GetAddonMgr().MigrateAddons();
+-              event.Set();
++              event->Set();
+             },
+             CJob::PRIORITY_DEDICATED);
+         localizedStr = g_localizeStrings.Get(24151);
+         iDots = 1;
+-        while (!event.Wait(1000ms))
++        while (!event->Wait(1000ms))
+         {
+           CServiceBroker::GetRenderSystem()->ShowSplash(std::string(iDots, ' ') + localizedStr +
+--- a/xbmc/guilib/TextureManager.cpp
++++ b/xbmc/guilib/TextureManager.cpp
+@@ -413,5 +413,5 @@
+       {
+         CLog::Log(LOGDEBUG, "Memory limit ({} bytes) exceeded, {} frames extracted from file : {}",
+-                  (maxMemoryUsage / 11) * 12, pMap->GetTexture().size(),
++                  (maxMemoryUsage / 11) * 12, pMap->GetTextureCount(),
+                   CURL::GetRedacted(strPath));
+         break;
+--- a/xbmc/guilib/TextureManager.h
++++ b/xbmc/guilib/TextureManager.h
+@@ -72,4 +72,5 @@
+   const std::string& GetName() const;
+   const CTextureArray& GetTexture();
++  std::size_t GetTextureCount() const { return m_texture.size(); }
+   void Dump() const;
+   uint32_t GetMemoryUsage() const;

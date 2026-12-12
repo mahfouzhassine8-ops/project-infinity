@@ -1,0 +1,295 @@
+{
+  "heads": {
+    "Piers": "1ca8866afdedd2784a25258988ac11ff9c1ec79b",
+    "master": "79410062d9d9a5b97be0fe0a129e22ec1f6a8a0e"
+  },
+  "files": {
+    "xbmc/application/Application.cpp": {
+      "kodi_21_3": "custom",
+      "sha256_520": "7f0bf230e2252a2367ac4ca28ea5474ec9de41cced57feedfa4520ae0284d6fb"
+    },
+    "xbmc/application/Application.h": {
+      "kodi_21_3": "custom",
+      "sha256_520": "49dc82eddbb68cf7df44ca154fb83f00dcb6f7b2995f0581e9955c61e605320e"
+    },
+    "xbmc/application/ApplicationMessageHandling.cpp": {
+      "kodi_21_3": "absent",
+      "sha256_520": null
+    },
+    "xbmc/guilib/TextureManager.cpp": {
+      "kodi_21_3": "same",
+      "sha256_520": "cbf22d3e9f0a6ab999095253ffcc6657fb6a2c7f8b246d327330c31d96939cfa"
+    },
+    "xbmc/guilib/TextureManager.h": {
+      "kodi_21_3": "same",
+      "sha256_520": "0cb64e9e94fdb7446bca109a474b00b1a065cffa03686950ad5c1558506856e5"
+    },
+    "xbmc/interfaces/generic/ILanguageInvoker.h": {
+      "kodi_21_3": "same",
+      "sha256_520": "6f50ac247c20fd8c425d724d8984366ddffbcaa27c129145378db911e4d91fb8"
+    },
+    "xbmc/interfaces/generic/LanguageInvokerThread.cpp": {
+      "kodi_21_3": "custom",
+      "sha256_520": "1d33bf7b884ab192abf61d606cd004ec0983c9a4c9dbab59f0a90c63cb76186f"
+    },
+    "xbmc/interfaces/generic/LanguageInvokerThread.h": {
+      "kodi_21_3": "custom",
+      "sha256_520": "86810da8d7efc15014ab26c7bb900f0b25a4b214c754ab04985f2bb14753bcb8"
+    },
+    "xbmc/interfaces/generic/ScriptInvocationManager.cpp": {
+      "kodi_21_3": "custom",
+      "sha256_520": "314d4bbc4b5bdb6edd0172087bcd20e1eb855cebde0ad7f03fd58907547953d0"
+    },
+    "xbmc/interfaces/generic/ScriptInvocationManager.h": {
+      "kodi_21_3": "custom",
+      "sha256_520": "56bfec32decb6525d4537beacda9de4ca8e513dc97f194bcd12c9eec7a169ed0"
+    },
+    "xbmc/interfaces/legacy/CallbackHandler.cpp": {
+      "kodi_21_3": "same",
+      "sha256_520": "841241ece12a0e89538a7a3ef13049102687c2d0dd5455b1e55e23ec95aa7969"
+    },
+    "xbmc/interfaces/legacy/CallbackHandler.h": {
+      "kodi_21_3": "same",
+      "sha256_520": "ce16f394bf3e408c3d2b855d9c08160248d197c39c48b67252e75d477b9e76ea"
+    },
+    "xbmc/interfaces/legacy/Monitor.cpp": {
+      "kodi_21_3": "same",
+      "sha256_520": "8a15d34d6969894f1a984d4f83cbd940b583fa3ceec019d68247e0ec6b5bc00c"
+    },
+    "xbmc/interfaces/python/CallbackHandler.h": {
+      "kodi_21_3": "same",
+      "sha256_520": "5e77fe499638ed83852cff24c9119be227a8cf556156b44597afd9d1db682633"
+    },
+    "xbmc/interfaces/python/LanguageHook.cpp": {
+      "kodi_21_3": "same",
+      "sha256_520": "091657c89c508c76af069afa0f615f1266788c35d1a066c2cac7bff6972852e1"
+    },
+    "xbmc/interfaces/python/PythonInvoker.cpp": {
+      "kodi_21_3": "custom",
+      "sha256_520": "72a31ba6e98054d68fbb2c8ddde3d1e98fc78ccb3758ced72c53382c908dc8e4"
+    },
+    "xbmc/interfaces/python/PythonInvoker.h": {
+      "kodi_21_3": "custom",
+      "sha256_520": "aeae8cbaaea4cc83c188a3955f1c80bab2ee7b63a9940a21a53fcd685fe585f9"
+    },
+    "xbmc/interfaces/python/XBPython.cpp": {
+      "kodi_21_3": "custom",
+      "sha256_520": "98a43016373baae31524a22447acff9d3abbfd7ef9129c226c5ccac6f070c15f"
+    },
+    "xbmc/interfaces/python/XBPython.h": {
+      "kodi_21_3": "custom",
+      "sha256_520": "4eb6591c009802f522723a83423037720ebcbdcb483507ae9e19a8094c18f04a"
+    },
+    "xbmc/interfaces/test/CMakeLists.txt": {
+      "kodi_21_3": "absent",
+      "sha256_520": null
+    },
+    "xbmc/interfaces/test/TestScriptInvocationManager.cpp": {
+      "kodi_21_3": "absent",
+      "sha256_520": null
+    },
+    "xbmc/platform/android/activity/XBMCApp.cpp": {
+      "kodi_21_3": "custom",
+      "sha256_520": "126fee30678e70c0444b0bcb7c0d586b57c99e9ced723010e034f70148504a9d"
+    },
+    "xbmc/profiles/ProfileManager.cpp": {
+      "kodi_21_3": "custom",
+      "sha256_520": "d34132cd31ffc1703f167f03d4a7784e7aae79f1ef4a13551488b15a7eeffbde"
+    },
+    "xbmc/threads/Thread.cpp": {
+      "kodi_21_3": "custom",
+      "sha256_520": "b6156060be858c3ba9c049a09ddb26bdb8a166b3340e70f531ba79e42e56454a"
+    },
+    "xbmc/threads/Thread.h": {
+      "kodi_21_3": "same",
+      "sha256_520": "d623d776abf4f441cf7dd917715e2099d51805fa95d54eb1e8a5e3241b83da79"
+    }
+  },
+  "candidates": [
+    {
+      "sha": "1f694a740b35e5e8cbc92acc59a82db649cb145c",
+      "branch": "Piers",
+      "subject": "[guilib] Fix texture refcount leak in CGUITextureManager::Load",
+      "files": [
+        "xbmc/guilib/TextureManager.cpp",
+        "xbmc/guilib/TextureManager.h"
+      ],
+      "assessment": "stage-count-only"
+    },
+    {
+      "sha": "edc6e74102cb9cc2acf50a6b58cc81bba3d3fb9a",
+      "branch": "Piers",
+      "subject": "[Application] Keep the startup job event alive until Set() returns.",
+      "files": [
+        "xbmc/application/Application.cpp"
+      ],
+      "assessment": "stage-job-event-only"
+    },
+    {
+      "sha": "80a4251e2fc667b2c43873b0edc7824216851035",
+      "branch": "Piers",
+      "subject": "[python] Don't sweep the callback queue from a handler's destructor",
+      "files": [
+        "xbmc/interfaces/legacy/CallbackHandler.cpp",
+        "xbmc/interfaces/legacy/CallbackHandler.h"
+      ],
+      "assessment": "needs queue-empty-on-exit guarantee and callback ABI review"
+    },
+    {
+      "sha": "a07647782e5792b715a06fe03994707e399fb031",
+      "branch": "Piers",
+      "subject": "[python] Queue a thread's Python callbacks on their own queue",
+      "files": [
+        "xbmc/interfaces/legacy/CallbackHandler.cpp",
+        "xbmc/interfaces/legacy/CallbackHandler.h",
+        "xbmc/interfaces/python/CallbackHandler.h",
+        "xbmc/interfaces/python/LanguageHook.cpp"
+      ],
+      "assessment": "requires prior destructor change and per-interpreter callback isolation tests"
+    },
+    {
+      "sha": "e9b6b5a4034664a6b6a6c09828c1029667e28528",
+      "branch": "Piers",
+      "subject": "[python] Empty the callback queue when Python shuts down",
+      "files": [
+        "xbmc/interfaces/legacy/CallbackHandler.cpp",
+        "xbmc/interfaces/legacy/CallbackHandler.h",
+        "xbmc/interfaces/python/XBPython.cpp"
+      ],
+      "assessment": "depends on teardown and interpreter exit ordering"
+    },
+    {
+      "sha": "4eb6891b45ecf11bcb0c9021dda6abd6a0e69988",
+      "branch": "Piers",
+      "subject": "[application] Notify scripts of the abort right after \"Stopping all\"",
+      "files": [
+        "xbmc/application/Application.cpp"
+      ],
+      "assessment": "changes notification order across checkpoint and shutdown ownership"
+    },
+    {
+      "sha": "4c596b8993ae80876b2787069de8cbcd23ddb794",
+      "branch": "Piers",
+      "subject": "[python] Abort scripts after System.OnQuit has been queued for them",
+      "files": [
+        "xbmc/application/Application.cpp",
+        "xbmc/interfaces/legacy/Monitor.cpp",
+        "xbmc/interfaces/python/XBPython.cpp"
+      ],
+      "assessment": "requires Monitor and quit announcement sequencing"
+    },
+    {
+      "sha": "c1c4ab9898f56708697d990263622d4acd2ec46e",
+      "branch": "Piers",
+      "subject": "[python] Abort a Monitor made after Kodi began to quit",
+      "files": [
+        "xbmc/interfaces/python/XBPython.cpp",
+        "xbmc/interfaces/python/XBPython.h"
+      ],
+      "assessment": "depends on monitor registration, shutdown and abort state"
+    },
+    {
+      "sha": "45e7baea216ef635a8f2981901f8f5a491b58771",
+      "branch": "Piers",
+      "subject": "[python] Abort a Monitor made after its script was told to stop",
+      "files": [
+        "xbmc/interfaces/python/XBPython.cpp",
+        "xbmc/interfaces/python/XBPython.h"
+      ],
+      "assessment": "depends on invocation stop state and monitor registration"
+    },
+    {
+      "sha": "186b6207756756addb855dd69f2f9ab932a90635",
+      "branch": "Piers",
+      "subject": "[python] Tell scripts run by path that they should stop",
+      "files": [
+        "xbmc/interfaces/python/PythonInvoker.cpp"
+      ],
+      "assessment": "changes script-path stop signals and retirement behavior"
+    },
+    {
+      "sha": "8efa2afdf8c393ab49bb3fe17754c7171af7dfdc",
+      "branch": "Piers",
+      "subject": "[profiles] Let services stop before taking the profile lock",
+      "files": [
+        "xbmc/application/Application.cpp",
+        "xbmc/application/Application.h",
+        "xbmc/application/ApplicationMessageHandling.cpp",
+        "xbmc/profiles/ProfileManager.cpp"
+      ],
+      "assessment": "profile switch and GUI lock semantics differ, missing ApplicationMessageHandling.cpp"
+    },
+    {
+      "sha": "423b3ec3bbe57263b76ac9c2dfa02979af609ecb",
+      "branch": "Piers",
+      "subject": "[application] Send the playback stop when quitting during playback",
+      "files": [
+        "xbmc/application/Application.cpp"
+      ],
+      "assessment": "requires proof of exactly-once Stop and tracking delivery with Infinity checkpoint"
+    },
+    {
+      "sha": "67316f04277068dd2fb415fd878ca8c754eb8e9e",
+      "branch": "master",
+      "subject": "[Android] Queue lifecycle playback pause and resume",
+      "files": [
+        "xbmc/platform/android/activity/XBMCApp.cpp"
+      ],
+      "assessment": "would change Android playback lifecycle and PiP ordering"
+    },
+    {
+      "sha": "71a9a818479c3c480821ae3908619b8371da3fa0",
+      "branch": "Piers",
+      "subject": "threads: make Join() with a max() timeout actually wait",
+      "files": [
+        "xbmc/threads/Thread.cpp"
+      ],
+      "assessment": "libstdc++ max timeout issue needs Android libc++ proof, indefinite waits need exit review"
+    },
+    {
+      "sha": "f56bc344d87415228af5382ed74f18764df0e91f",
+      "branch": "Piers",
+      "subject": "threads: free the std::thread object when a thread is stopped",
+      "files": [
+        "xbmc/threads/Thread.cpp",
+        "xbmc/threads/Thread.h"
+      ],
+      "assessment": "requires Thread ownership and lifetime audit across callers"
+    },
+    {
+      "sha": "6050b29de1b7eb0894ac75659ee705a6a26f392c",
+      "branch": "Piers",
+      "subject": "[ScriptInvocationManager] Prevent releasing active reusable language invoker on concurrent execution",
+      "files": [
+        "xbmc/interfaces/generic/ILanguageInvoker.h",
+        "xbmc/interfaces/generic/LanguageInvokerThread.cpp",
+        "xbmc/interfaces/generic/LanguageInvokerThread.h",
+        "xbmc/interfaces/generic/ScriptInvocationManager.cpp",
+        "xbmc/interfaces/generic/ScriptInvocationManager.h",
+        "xbmc/interfaces/python/PythonInvoker.cpp",
+        "xbmc/interfaces/test/CMakeLists.txt",
+        "xbmc/interfaces/test/TestScriptInvocationManager.cpp"
+      ],
+      "assessment": "requires whole reusable invoker reservation protocol, not shown by fresh Py_NewInterpreter milestones"
+    },
+    {
+      "sha": "e8f012a0ee54acb413e1be4caf5a65f47afc33d5",
+      "branch": "Piers",
+      "subject": "Fix deadlock when a script ends while stop() raises SystemExit",
+      "files": [
+        "xbmc/interfaces/python/PythonInvoker.cpp",
+        "xbmc/interfaces/python/PythonInvoker.h"
+      ],
+      "assessment": "SystemExit during stop requires cross-thread interpreter accounting, no Fold evidence of forced stop"
+    },
+    {
+      "sha": "d76f6894d9988ff65c43321bcdd0e0d035e2c8e3",
+      "branch": "Piers",
+      "subject": "[guilib] Protect m_vecTextures with m_section in CGUITextureManager",
+      "files": [
+        "xbmc/guilib/TextureManager.cpp"
+      ],
+      "assessment": "changes rendering lock order, needs concurrency evidence and GPU tests"
+    }
+  ]
+}
