@@ -77,7 +77,7 @@
 @@ -72,4 +72,5 @@
    const std::string& GetName() const;
    const CTextureArray& GetTexture();
-+  std::size_t GetTextureCount() const { return m_texture.size(); }
++  [[gnu::visibility("hidden")]] unsigned int GetTextureCount() const { return m_texture.size(); }
    void Dump() const;
    uint32_t GetMemoryUsage() const;
 --- a/xbmc/addons/AddonManager.cpp
@@ -202,7 +202,7 @@
 +    return true;
 +  }
 +  // Cache eviction is not an abort. Finish an accepted restart before retiring.
-+  void RetireWhenIdle()
++  [[gnu::visibility("hidden")]] void RetireWhenIdle()
 +  {
 +    {
 +      std::unique_lock<std::mutex> lock(m_mutex);
@@ -211,15 +211,16 @@
 +    m_condition.notify_one();
    };
    virtual void Release();
-@@ -57,6 +83,7 @@
+@@ -57,7 +83,8 @@
    std::vector<std::string> m_args;
 
 -  std::mutex m_mutex;
 +  mutable std::mutex m_mutex;
    std::condition_variable m_condition;
-+  bool m_parked = false;
    bool m_restart = false;
    bool m_reusable = false;
++  bool m_parked = false;
+ };
 --- a/xbmc/interfaces/generic/LanguageInvokerThread.cpp
 +++ b/xbmc/interfaces/generic/LanguageInvokerThread.cpp
 @@ -49,5 +49,8 @@
@@ -252,22 +253,22 @@
 +  Create();
 
    //Todo wait until running
-@@ -140,21 +138,29 @@
+@@ -139,22 +137,28 @@
+   m_infinityDiagnosticTarget.Mark(InfinityInvokerTarget::Stage::ProcessMutex);
  #endif
-   std::unique_lock<std::mutex> lckdl(m_mutex);
+-  std::unique_lock<std::mutex> lckdl(m_mutex);
 -  do
 -  {
 +  for (;;)
 +  {
 +    // The manager can inspect the parked state without waiting for Python.
 +    // Arguments are written only before Create or while parked under this lock.
-+    lckdl.unlock();
 +#if defined(TARGET_ANDROID)
 +    m_infinityDiagnosticTarget.Mark(InfinityInvokerTarget::Stage::Execute);
 +#endif
 +    m_invoker->Execute(m_script, m_args);
 +
-+    lckdl.lock();
++    std::unique_lock<std::mutex> lckdl(m_mutex);
 +    if (m_bStop || !m_reusable || m_invoker->GetState() != InvokerStateScriptDone)
 +      break;
 +    m_parked = true;
@@ -313,7 +314,7 @@
 +    }
    }
    return -1;
-@@ -870,16 +872,9 @@
+@@ -870,15 +872,12 @@
    // A refused new request must not Reset/Release an already-admitted owner.
    // Verified essential startup gets a fresh invoker, never a reused client.
 -  if (!m_checkpointStartupAdmissionClosed && m_lastInvokerThread)
@@ -327,15 +328,17 @@
 -    }
 -    m_lastInvokerThread->Release();
 -    m_lastInvokerThread = nullptr;
--  }
 +  // Lookup is only a candidate. Another request can run between here and
 +  // final dispatch. Never reset or retire a worker on this side of that gap.
 +  if (reuseable && !m_checkpointStartupAdmissionClosed && m_lastInvokerThread &&
 +      m_lastInvokerThread->Reuseable(script))
++  {
++    CLog::Log(LOGDEBUG, "{} - Reuse candidate LanguageInvokerThread {} for script {}", __FUNCTION__,
++              m_lastInvokerThread->GetId(), script);
 +    return m_lastInvokerThread->GetInvoker();
+   }
 
-   std::string extension = URIUtils::GetExtension(script);
-@@ -966,4 +961,18 @@
+@@ -966,4 +965,18 @@
      return -1;
    }
 +  // Only the parked owner can receive a restart. If lookup lost its slot,
@@ -354,7 +357,7 @@
 +  }
    // A probation retry is consumed only inside the same serialized decision
    // that admits/dispatches this invocation. Freeze cannot intervene between.
-@@ -986,42 +995,44 @@
+@@ -986,42 +999,45 @@
  #endif
 
 -  if (m_lastInvokerThread && m_lastInvokerThread->GetInvoker() == languageInvoker)
@@ -403,7 +406,8 @@
 -  if (m_lastInvokerThread == NULL)
 -    return -1;
 -
-+  auto invokerThread = std::make_shared<CLanguageInvokerThread>(selected, this, reuseable);
++  const LanguageInvokerPtr& admitted = selected;
++  auto invokerThread = std::make_shared<CLanguageInvokerThread>(admitted, this, reuseable);
    if (addon != NULL)
 -    m_lastInvokerThread->SetAddon(addon);
 -

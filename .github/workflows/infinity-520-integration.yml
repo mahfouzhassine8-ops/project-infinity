@@ -46,6 +46,13 @@ jobs:
           bash arm64-520/repairs/android-checkpoint-shutdown/install_ndk.sh
       - name: Original 520 dependency recipe
         run: python "$DRIVER" deps
+      - name: Retain completed dependency prefix for targeted reuse
+        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          path: |
+            arm64-520/android-tools/INFINITY-DEPENDENCIES-COMPLETE.json
+            arm64-520/android-tools/xbmc-depends
+          key: infinity-520-deps-ndk21-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Link ARM64 engine and check exact 520 ABI
         run: python "$DRIVER" compile
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -44,3 +44,7 @@ Use the authenticated 520 service, manifest, native classifier pins and engine h
 ## Healthy trace comparison for competing dispatch
 
 Check the overlap signature against the previously captured 520 USB stream with completed interpreter starts. Correlate only fixed-format markers by PID, caller TID, request and native time. Compare the retained incomplete trace pattern using the relative timing above. Reject ordinary parked restart, fresh interpreter creation, different caller, PID mismatch, loss and missing proof of previous execution. No live interaction or new device action.
+
+## ARM64 ABI correction after the first link
+
+Run 49039050258 linked the engine but failed exact symbol equality. Investigate the complete ABI.json. Restore the exact unsigned texture count, debug logging template types and const invoker reference. Keep new helpers private to the library, preserve previous field offsets and use a scoped worker lock. Select only the revised texture count/release case, worker overlap, retirement, stop/admission checks, 520 source and overlay hash gates and a corrected ARM64 link with the unchanged exact ABI criterion. Retain dependencies across retries. No device actions, signing or installation.

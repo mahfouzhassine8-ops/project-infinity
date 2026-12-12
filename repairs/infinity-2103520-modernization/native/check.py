@@ -16,6 +16,7 @@ def texture(root, changed):
     methods=body[body.index('CTextureMap::CTextureMap('):body.index('void CTextureMap::Dump')]
     return '''
 #include <cstdint>
+#include <type_traits>
 #include <string>
 #include <vector>
 #include <memory>
@@ -33,6 +34,7 @@ int main() {
     auto* pMap=&map;
     if (exceeded) {
       auto logged = ''' +expression+ ''';
+      static_assert(std::is_same_v<decltype(logged), unsigned int>);
       assert(logged==12);
     }
     const auto& returned = pMap->GetTexture();
