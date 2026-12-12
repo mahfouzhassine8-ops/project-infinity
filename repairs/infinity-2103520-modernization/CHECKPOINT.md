@@ -16,3 +16,7 @@ Before implementation, authenticated the retained artifacts 14550142697, 1454995
 ## USB evidence coverage follow-up
 
 The existing filter excludes 520 markers for dispatch, request refusal, runtime, GIL restore and Kodi initialization. Verify the additional fixed-format milestones against the signed source names, reject free text and unexpected stage names, check PID-separated correlation, and run the updated packaged utility only against simulated USB responses. The two retained diagnostic filters and application remain unchanged.
+
+## Replacement Fold inspection · selected follow-up
+
+Reproduce the observed disabled Latest Releases, Health Center and Compatibility Service state using only the 520 add-on manifest, SyncInstalled registration loops and disposable SQLite memory. Check a new row, an existing unclassified disabled row, explicit disablement, enabled rows, incompatibility and permanent failure. Compare optional versus required registration without installing either. Keep the phone read-only and avoid any changes to protected settings. Bind the retained aggregate findings to the signed inputs. No new engine or Android build for this check.
