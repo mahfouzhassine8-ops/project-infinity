@@ -1,0 +1,57 @@
+# Infinity 2103520 modernization checkpoint · December 12, 2026
+
+**Both Fold failures remain open.** The existing signed 2103520 is the development input. It failed physical acceptance for Empty Shell and older Continue Playing entries. 2103514 remains an unchanged historical recovery checkpoint. No successor has been signed, installed or promoted.
+
+## Source and preservation
+
+[Pre-change checkpoint](CHECKPOINT.md) · [Signed-build provenance](../infinity-2103518-empty-shell-20261119/DEVELOPMENT-BASELINE.json) · [Signed build run](https://github.com/mahfouzhassine8-ops/project-infinity/actions/runs/44563736999) · [File hashes](stage-receipt.json)
+
+The signing source is `497981978f880eea79fbc4a5dcd308c7725590e8`. The working branch continues from `6bec1db9`. The APK SHA-256 is `6fde8ec9abe3bd4cf0b6a669fb39f91378d1f3bd9ae56075b97268757df3a3b6`. Independent apksigner verification found one signer, v1/v2/v3, certificate SHA-256 `d7adeb68e9341596a02bd3262b737a0f45fc6e771ed7e60285437e833b58c6d7`.
+
+[Input verification](verify_inputs.py) checked code 2103520 and package com.projectinfinity.kodi, all 7,780 unique members, the 7,770 release-authority hashes with the existing versionCode normalization, seven raw DEX pins and three signature entries. All 9,419 native source files match the retained map. This receipt covers the input and isolated staged files. A successor will require its own complete package comparison.
+
+Only the five rows below are selected as application changes. They apply in disposable staging directories against exact preimages. The project branch adds tooling, tests and evidence under this directory. No installed file or profile was overwritten. No change to Cobra 2103445.cobra.1, Cast, Search, settings, Command Center, Health Center, providers, Watchlist, playback history, CPython, persistence guards or existing diagnostic hooks.
+
+| File in the 520 inputs | Selected change and verification |
+| --- | --- |
+| xbmc/application/Application.cpp | Hold the startup completion event until the last worker finishes using it. Kept all three existing jobs, scheduling and checkpoint ownership. |
+| xbmc/guilib/TextureManager.h | Add a read-only frame count that does not acquire a texture reference. |
+| xbmc/guilib/TextureManager.cpp | Use that count only when logging the animation memory limit. Host excerpt reproduced one leaked reference before, zero after. |
+| assets/addons/skin.infinity.diggz/unified/DialogVideoInfo.xml | Opt-in movie/show auto-info fallback with an existing TMDb ID, Portal enabled and legacy ExtendedInfo disabled. |
+| assets/addons/skin.infinity.diggz/unified/script-skinshortcuts-includes.xml | Append TMDbM Trailers and Trending Videos in three Movies projections behind the existing menu visibility and dependency checks. |
+
+## Upstream and Diggz
+
+* [Kodi analysis and evidence](native/README.md) and [exact revisions, dependencies and disposition](native/upstream.json). Piers and master were reviewed separately. The two selected adaptations passed isolated C++17 host tests, including late notification, balanced release and ordinary paths. The stage preserved 9,416 other files byte-for-byte and rejected reapplication. No CPython, shutdown or service-lock changes were justified. Neither backport establishes the cause of Empty Shell.
+* [Diggz inventory and rationale](diggz/README.md). The pinned public catalogue grew from 52 to 55 IDs, with nine version changes. The XML checks confirmed the selectors in upstream source and preservation of the eight original Movies items in each projection. Removing the additions recovered both originals byte-for-byte. Also compared the distributed ZIP entry points against the pinned Git source. TMDbM 1.0.42 ZIP SHA-256 was `bda55e0cd1ac0b91a30cf8761523fa341cb580891979d01025c57deb7d037669` and Portal 10.24.57 was `adbcf932db07329794f75b16aaedf07d6001f346b2ba6df0ded6bfd12fb2ab5d`. No third-party code was installed or run. The conditional route definitions are centralized in [skin.py](diggz/skin.py). The catalogue does not establish which build, skin overrides, widgets, content or services the Fold loads.
+* The [scheduled watcher](https://github.com/mahfouzhassine8-ops/project-infinity/commit/fcc3e4ccf6a3e112b2772dfa7cf67c81c9e07243) was deployed separately to the default branch so GitHub can schedule it daily at 13:17 UTC. The obsolete 2103138 reference no longer controls scheduled reporting. Stable, Piers, master and Diggz have individual reports. Nightly subject matches are review hints. Permissions are read-only for repository contents. No automatic issue posts, merges, builds, signing, installation or promotion. The 36 focused checks passed and the [live workflow](https://github.com/mahfouzhassine8-ops/project-infinity/actions/runs/49032424556) produced [reports](https://github.com/mahfouzhassine8-ops/project-infinity/actions/runs/49032424556/artifacts/16641214442).
+
+## Empty Shell
+
+The [earlier incident](../infinity-2103518-empty-shell-20261119/INVESTIGATION.md) involved PID 3093 and TIDs 4389 and 4475. These IDs cannot be assigned to a new 520 process. No 520 Terminal session was collected on the previous Fold. The controlled 350 ms mutex wait establishes a possible path only.
+
+In the exact native source, `xbmc/interfaces/python/PythonInvoker.cpp:290–311` brackets initial GIL acquisition, calls Py_NewInterpreter at line 301, records its return at 303 and then takes the persistence ledger during InitializationProgress at 308. GIL restoration and Kodi initialization follow at 333–351. A wait at `InfinityProtectedWrites.h:201` between create and return could be consistent with standard stream setup via `InfinityPythonWriteHooks.h:729`. A wait at `InfinityScriptPersistence.h:176` after a successful return would identify subsequent bookkeeping. The mutex guard site alone does not identify the full call stack or GIL holder.
+
+[Offline correlation](review_events.py) uses engine PID, native event TID, invoker, monotonic microseconds and mutex ticket. It checks the source map and site line, preserves owner and waiter completion records where available, and separates admission refusals and trace loss. The log drain thread can differ from the worker. A zero owner, incomplete interval, overflow, or silent observer cannot prove deadlock. The original filters omitted some existing stages. The extra host filter now retains all 51 exact source markers without free-text log messages. Controlled tests covered late drain, cross-PID isolation, return before bookkeeping, absent owner, completion, loss, unknown stages and private text.
+
+## Older Continue Playing saves
+
+[18 controlled decisions](legacy-results.txt) · [Fixture and assertions](legacy_cases.py). All cases executed extracted signed functions against in-memory records, a mocked Kodi player and a cancelled test chooser. No profile writes or real playback occurred.
+
+Under `assets/addons/script.infinity.commandcenter/` the Home choice comes from `infinity_modules/uirepair/runtime.py:188–262`. In `plugin.py:272–290`, a remembered success with a stored route is checked before the original target at 248–269. In `saved_navigation.py:509–538`, failure history, fingerprint drift or invalid provider proof on that remembered choice force recovery. Revalidation at 679–727 can report a usable typed Helper resolver and still repeat the remembered rejection. This explains why seeing a resolver in the trace does not prove it was dispatched.
+
+| Controlled input, each with Resume and Play from Beginning | Result |
+| --- | --- |
+| Typed-only TMDb, top-level TMDb, or unapproved original producer with validated movie identity | Helper reached the player double with 87.125 and 0 seconds respectively. No unsupported provider was approved. |
+| Remembered failure, altered fingerprint or changed source pin | Three distinct rejection decisions. Recovery before native attempt. |
+| Failed Helper fingerprint or preferred Helper failure threshold | Existing safeguards retained. No replay. |
+| Player raises on dispatch | Dispatch failure recorded separately from preflight recovery. |
+
+A verified native failure ticket would instead show that a destination was attempted. A dispatch return alone cannot confirm playback. The old Fold's exact branch is still unknown. No change to failure memory, identity validation, checkpoints or provider rules was made. If a Command Center compatibility change becomes necessary, present the exact dependency for owner approval first.
+
+## Remaining gates
+
+1. [One read-only USB session](inspection/README.md). The Legion Go 2 was unavailable to this workspace. Six simulated USB checks passed on a Linux host. Windows and the physical handset have not been exercised. Review the signed package check, accessible manifests and routes, default versus loaded skin, dependencies, service entry points, and both displays. If Android denies access, mark the item unavailable. If original records are absent, retain the fixture findings with their limitations. Never restore or synthesize owner history.
+2. Correlate the next naturally occurring startup trace and any available older-save decision. Verify the cause before selecting a production correction. No reinstall, reset, forced stop or user data edits.
+3. After the final changes are identified, qualify the combined native changes with a single ARM64 link and ABI check. Reuse unchanged verified inputs. Verify the actual packaged skin, services, touch, context menus, layouts, themes, widgets, new choices, older and new playback, both offsets, startup and repeated relaunch, Search, Watchlist, tracking, Stop, Mark Watched and Cast. Run clean shutdown independently. These runtime checks are outstanding.
+4. Reserve forward codes through the release registry, compare all source and APK members, verify unchanged Cobra, the original signer and in-place installation with preserved data for the combined QA and forward recovery. Physical Fold acceptance and explicit owner promotion remain separate. No version or release was reserved for this checkpoint.
