@@ -40,3 +40,7 @@ The Fold's legacy ExtendedInfo manifest failed parsing. Check the alternative Di
 ## Isolated compatibility participant after the observed Close refusal
 
 Use the authenticated 520 service, manifest, native classifier pins and engine handshakes with a temporary host profile only. Check registration, stale PID, early request, valid preparation, refused critical write, mismatched owner and the persistent writer fence on this single service. Keep this separate from packaging, never invoke the shutdown coordinator or use an installed profile. Check that each local receipt denies global authorization. This cannot confirm Android process exit.
+
+## Healthy trace comparison for competing dispatch
+
+Check the overlap signature against the previously captured 520 USB stream with completed interpreter starts. Correlate only fixed-format markers by PID, caller TID, request and native time. Compare the retained incomplete trace pattern using the relative timing above. Reject ordinary parked restart, fresh interpreter creation, different caller, PID mismatch, loss and missing proof of previous execution. No live interaction or new device action.

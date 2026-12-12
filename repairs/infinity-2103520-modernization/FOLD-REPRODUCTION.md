@@ -48,3 +48,7 @@ The host test forces the observed lookup and dispatch order. It uses 520 manager
 The changed path takes a reusable handle only once. It defers Reset until the same parked worker is confirmed under the worker lock. A displaced lookup takes a clean invoker. An evicted worker finishes admitted work before retirement. The manager does not hold the worker lock through Python execution. Admission, quarantine and protected writes remain checked. Python scheduling policy, interpreter and GIL code are unchanged.
 
 The unavailable Home feed, the failed Close and the handoff are independently actionable. No single one yet explains every owner-reported Empty Shell incident. No change here authorizes a new installation, baseline promotion or a claim of device acceptance.
+
+## Comparison with the responsive startup
+
+The retained filtered USB capture from the replacement Fold had 69 fresh dispatches, 69 interpreter starts, 69 returns, no reported trace overflow, and no previously assigned invoker sent to a fresh worker. Only 40 workers reported execution finished in that interval. Long-running services need not finish during startup. The [comparison](check_handoff_trace.py) matches the separate incident's relative dispatch pattern in a controlled fixture. It rejects a normal parked restart, a new interpreter, incomplete prior execution, trace loss and mismatched process or caller. The historical source lacks a PID, so this comparison does not assign either the PID or the contents of the USB capture to that incident.
