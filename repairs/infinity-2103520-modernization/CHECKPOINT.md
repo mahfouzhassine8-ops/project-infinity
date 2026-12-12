@@ -20,3 +20,15 @@ The existing filter excludes 520 markers for dispatch, request refusal, runtime,
 ## Replacement Fold inspection · selected follow-up
 
 Reproduce the observed disabled Latest Releases, Health Center and Compatibility Service state using only the 520 add-on manifest, SyncInstalled registration loops and disposable SQLite memory. Check a new row, an existing unclassified disabled row, explicit disablement, enabled rows, incompatibility and permanent failure. Compare optional versus required registration without installing either. Keep the phone read-only and avoid any changes to protected settings. Bind the retained aggregate findings to the signed inputs. No new engine or Android build for this check.
+
+## Authorized integration and concurrency reproduction
+
+Use only signed 520 inputs. Select the three authorized component registrations and both reviewed Piers backports plus the staged Diggz XML. Verify new and existing records, user/incompatible/permanent disablement, missing and changed payloads, extra components and unchanged origins where required. Exercise the original 520 startup boundary under concurrent interpreter creation, realistic overlap, retirement and worker admission, distinguishing controls from natural hangs. Check unclosed milestones, GIL progress, persistence wait ownership, timeout and trace loss. Do not alter interpreter scheduling or protected write behavior without a confirmed cause. Select an ARM64 link, unchanged ABI, exact member and source checks, focused startup/application checks and installation compatibility before release. Keep physical installation out of this investigation.
+
+## Physical 520 startup reproduction
+
+Owner selected cold startup and repeated relaunch on the connected Fold. Use only the normal Infinity Exit action between observed launches, wait for the old engine to leave and open the existing app through its launcher. No forced termination, Android setting changes, installs or profile edits. Compare the identity of the process, current Home and filtered startup, GIL, bytecode, loss and mutex events. Stop on an outstanding exit, unexpected UI, lock screen or unexpected application. This is separate from any shutdown acceptance suite.
+
+## Reusable-invoker handoff
+
+The retained on-device trace now shows a manager race, including both dispatch lock observations. Preselect the request 74/75 interleaving, reused vs fresh interpreter identity, non-reusable overlap, concurrent handle ownership, displaced idle and active workers, successful completion, error and stop, admitted request delivery, early-close and quarantine refusal. Reproduce on unmodified 520 before adapting Piers 6050b29d. Run integrated host concurrency with real CPython 3.11.7 and the 520 ledger for the demonstrated handoff. Keep checkpoint contracts, GIL code and existing ownership requirements unchanged.

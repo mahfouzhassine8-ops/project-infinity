@@ -80,3 +80,355 @@
 +  std::size_t GetTextureCount() const { return m_texture.size(); }
    void Dump() const;
    uint32_t GetMemoryUsage() const;
+--- a/xbmc/addons/AddonManager.cpp
++++ b/xbmc/addons/AddonManager.cpp
+@@ -8,4 +8,11 @@
+
+ #include "AddonManager.h"
++
++#if defined(TARGET_ANDROID)
++#include "Util.h"
++#include "interfaces/generic/InfinityStartupTrace.h"
++#include "utils/Digest.h"
++#include <initializer_list>
++#endif
+
+ #include "CompileInfo.h"
+@@ -146,4 +153,81 @@
+   }
+
++#if defined(TARGET_ANDROID)
++  // SyncInstalled defaults unlisted bundled add-ons to disabled with no reason.
++  // Repair only untouched members of the original Infinity installation cohort.
++  // Init still holds m_critSection and the service list has not been started yet.
++  if (InfinityStartupTrace::InfinityProcess())
++  {
++    const auto registerBundled = [this](const std::string& id, const char* version,
++                                        std::initializer_list<const char*> files,
++                                        const char* expected)
++    {
++      if (!IsAddonDisabledWithReason(id, AddonDisabledReason::NONE))
++        return;
++      const auto info = GetAddonInfo(id, AddonType::UNKNOWN);
++      const std::string root = "special://xbmc/addons/" + id + "/";
++      if (!info || info->Version().asString() != version ||
++          !CSpecialProtocol::ComparePath(info->Path(), root))
++        return;
++
++      // Never enable a dependency, an external overlay, or a partial payload.
++      for (const auto& dep : info->GetDependencies())
++      {
++        if (dep.optional)
++          continue;
++        const auto required = GetAddonInfo(dep.id, AddonType::UNKNOWN);
++        if (!required || IsAddonDisabled(dep.id) ||
++            !required->MeetsVersion(dep.versionMin, dep.version))
++          return;
++      }
++
++      // SHA-256 of the ordered, fixed-width SHA-256 hex digests from signed 520.
++      using KODI::UTILITY::CDigest;
++      CDigest digest(CDigest::Type::SHA256);
++      for (const char* file : files)
++      {
++        const auto member = CUtil::GetFileDigest(root + file, CDigest::Type::SHA256);
++        if (member.size() != 64)
++          return;
++        digest.Update(member);
++      }
++      if (digest.Finalize() != expected)
++        return;
++
++      // Repeat the state guard in the UPDATE. A zero-row UPDATE is not an enable.
++      const auto sql = m_database->PrepareSQL(
++          "UPDATE installed SET enabled=1 WHERE addonID='%s' AND enabled=0 "
++          "AND disabledReason=0 AND origin='' AND COALESCE(lastUsed,'')='' "
++          "AND COALESCE(lastUpdated,'')='' AND installDate<>'' "
++          "AND installDate=(SELECT installDate FROM installed "
++          "WHERE addonID='script.infinity.commandcenter' AND enabled=1)", id.c_str());
++      std::map<std::string, AddonDisabledReason> disabled;
++      if (m_database->ExecuteQuery(sql) && m_database->GetDisabled(disabled) &&
++          disabled.find(id) == disabled.end())
++        m_disabled.erase(id);
++    };
++    registerBundled(
++        "service.infinity.compat", "0.7.2",
++        {"addon.xml", "checkpoint_runtime.py", "compat_runtime.py", "layout_service.py",
++         "service.py", "theme_contract.py"},
++        "175156814b4bab9f976e7cc454a95a06baf51a82da3a12abdbff4c28b49d087d");
++    registerBundled(
++        "script.kodihealthcenter", "2.5.28",
++        {"addon.xml", "default.py", "health_ui.py", "infinity_runtime_identity.py",
++         "khc_android.py", "khc_auto_repair.py", "khc_causal.py",
++         "khc_close_attempts.py", "khc_contracts.py", "khc_dependency.py",
++         "khc_diagnostics.py", "khc_doctor.py", "khc_download.py",
++         "khc_exit_status.py", "khc_exports.py", "khc_install.py", "khc_inventory.py",
++         "khc_kodi.py", "khc_lifecycle.py", "khc_log_groups.py",
++         "khc_maintenance_status.py", "khc_native.py", "khc_repo_review.py",
++         "khc_repo_ui.py", "khc_safety.py", "service.py"},
++        "eb37a5dc33b92ff93166ddb2c6761b88fb4d63ffd53a0a78c74319ad4f62a1ab");
++    registerBundled(
++        "plugin.infinity.latestreleases", "0.1.1",
++        {"addon.xml", "default.py", "identity.py"},
++        "a5d95bc7d2cd3445015c11b23d80f234a5559f18e16226aa596d0ef0fd540c70");
++  }
++#endif
++
+   return true;
+ }
+--- a/xbmc/interfaces/generic/LanguageInvokerThread.h
++++ b/xbmc/interfaces/generic/LanguageInvokerThread.h
+@@ -34,5 +34,31 @@
+   bool Reuseable(const std::string& script) const
+   {
+-    return !m_bStop && m_reusable && GetState() == InvokerStateScriptDone && m_script == script;
++    std::unique_lock<std::mutex> lock(m_mutex);
++    return !m_bStop && m_reusable && m_parked && !m_restart && m_script == script;
++  }
++  // Stop cannot retire the worker between the ownership check and admission.
++  template<class Admit>
++  bool RestartIfParked(const std::string& script, const std::vector<std::string>& args, Admit admit)
++  {
++    {
++      std::unique_lock<std::mutex> lock(m_mutex);
++      if (m_bStop || !m_reusable || !m_parked || m_restart || m_script != script)
++        return false;
++      m_args = args;
++      admit();
++      m_invoker->Reset();
++      m_restart = true;
++    }
++    m_condition.notify_one();
++    return true;
++  }
++  // Cache eviction is not an abort. Finish an accepted restart before retiring.
++  void RetireWhenIdle()
++  {
++    {
++      std::unique_lock<std::mutex> lock(m_mutex);
++      m_reusable = false;
++    }
++    m_condition.notify_one();
+   };
+   virtual void Release();
+@@ -57,6 +83,7 @@
+   std::vector<std::string> m_args;
+
+-  std::mutex m_mutex;
++  mutable std::mutex m_mutex;
+   std::condition_variable m_condition;
++  bool m_parked = false;
+   bool m_restart = false;
+   bool m_reusable = false;
+--- a/xbmc/interfaces/generic/LanguageInvokerThread.cpp
++++ b/xbmc/interfaces/generic/LanguageInvokerThread.cpp
+@@ -49,5 +49,8 @@
+ void CLanguageInvokerThread::Release()
+ {
+-  m_bStop = true;
++  {
++    std::unique_lock<std::mutex> lock(m_mutex);
++    m_bStop = true;
++  }
+   m_condition.notify_one();
+ }
+@@ -58,15 +61,10 @@
+     return false;
+
++  // Restarts go through RestartIfParked on the original thread.
++  if (!m_script.empty())
++    return false;
+   m_script = script;
+   m_args = arguments;
+-
+-  if (CThread::IsRunning())
+-  {
+-    std::unique_lock<std::mutex> lck(m_mutex);
+-    m_restart = true;
+-    m_condition.notify_one();
+-  }
+-  else
+-    Create();
++  Create();
+
+   //Todo wait until running
+@@ -140,21 +138,29 @@
+ #endif
+   std::unique_lock<std::mutex> lckdl(m_mutex);
+-  do
+-  {
++  for (;;)
++  {
++    // The manager can inspect the parked state without waiting for Python.
++    // Arguments are written only before Create or while parked under this lock.
++    lckdl.unlock();
++#if defined(TARGET_ANDROID)
++    m_infinityDiagnosticTarget.Mark(InfinityInvokerTarget::Stage::Execute);
++#endif
++    m_invoker->Execute(m_script, m_args);
++
++    lckdl.lock();
++    if (m_bStop || !m_reusable || m_invoker->GetState() != InvokerStateScriptDone)
++      break;
++    m_parked = true;
++
++#if defined(TARGET_ANDROID)
++    m_infinityDiagnosticTarget.Mark(InfinityInvokerTarget::Stage::ReuseWait);
++#endif
++    m_condition.wait(lckdl, [this] { return m_bStop || m_restart || !m_reusable; });
++
++    m_parked = false;
++    if (m_bStop || !m_restart)
++      break;
+     m_restart = false;
+-#if defined(TARGET_ANDROID)
+-    m_infinityDiagnosticTarget.Mark(InfinityInvokerTarget::Stage::Execute);
+-#endif
+-    m_invoker->Execute(m_script, m_args);
+-
+-    if (m_invoker->GetState() != InvokerStateScriptDone)
+-      m_reusable = false;
+-
+-#if defined(TARGET_ANDROID)
+-    m_infinityDiagnosticTarget.Mark(InfinityInvokerTarget::Stage::ReuseWait);
+-#endif
+-    m_condition.wait(lckdl, [this] { return m_bStop || m_restart || !m_reusable; });
+-
+-  } while (m_reusable && !m_bStop);
++  }
+ }
+
+--- a/xbmc/interfaces/generic/ScriptInvocationManager.cpp
++++ b/xbmc/interfaces/generic/ScriptInvocationManager.cpp
+@@ -842,7 +842,9 @@
+   {
+     if (m_lastInvokerThread->Reuseable(script))
+-      return m_lastPluginHandle;
+-    m_lastInvokerThread->Release();
+-    m_lastInvokerThread = nullptr;
++    {
++      const int handle = m_lastPluginHandle;
++      m_lastPluginHandle = -1;
++      return handle;
++    }
+   }
+   return -1;
+@@ -870,16 +872,9 @@
+   // A refused new request must not Reset/Release an already-admitted owner.
+   // Verified essential startup gets a fresh invoker, never a reused client.
+-  if (!m_checkpointStartupAdmissionClosed && m_lastInvokerThread)
+-  {
+-    if (m_lastInvokerThread->Reuseable(script))
+-    {
+-      CLog::Log(LOGDEBUG, "{} - Reusing LanguageInvokerThread {} for script {}", __FUNCTION__,
+-                m_lastInvokerThread->GetId(), script);
+-      m_lastInvokerThread->GetInvoker()->Reset();
+-      return m_lastInvokerThread->GetInvoker();
+-    }
+-    m_lastInvokerThread->Release();
+-    m_lastInvokerThread = nullptr;
+-  }
++  // Lookup is only a candidate. Another request can run between here and
++  // final dispatch. Never reset or retire a worker on this side of that gap.
++  if (reuseable && !m_checkpointStartupAdmissionClosed && m_lastInvokerThread &&
++      m_lastInvokerThread->Reuseable(script))
++    return m_lastInvokerThread->GetInvoker();
+
+   std::string extension = URIUtils::GetExtension(script);
+@@ -966,4 +961,18 @@
+     return -1;
+   }
++  // Only the parked owner can receive a restart. If lookup lost its slot,
++  // allocate a clean interpreter rather than rebinding an old PyThreadState.
++  const bool restart = reuseable && m_lastInvokerThread &&
++                       m_lastInvokerThread->GetInvoker() == languageInvoker &&
++                       m_lastInvokerThread->Reuseable(script);
++  auto selected = languageInvoker;
++  if (!restart && selected->GetId() >= 0)
++  {
++    if (!reuseable)
++      return -1;
++    selected = GetLanguageInvokerForAdmission(script, addon, false);
++    if (!selected)
++      return -1;
++  }
+   // A probation retry is consumed only inside the same serialized decision
+   // that admits/dispatches this invocation. Freeze cannot intervene between.
+@@ -986,42 +995,44 @@
+ #endif
+
+-  if (m_lastInvokerThread && m_lastInvokerThread->GetInvoker() == languageInvoker)
+-  {
+-    if (addon != NULL)
+-      m_lastInvokerThread->SetAddon(addon);
+-
+-    // Keep dispatch serialized with BeginShutdown; no script join occurs here.
++  if (restart)
++  {
+     CLanguageInvokerThreadPtr invokerThread = m_lastInvokerThread;
+-    const auto existing = m_scripts.find(invokerThread->GetId());
+-    if (existing != m_scripts.end())
+-      existing->second.checkpointContract = checkpointContract;
+-#if defined(TARGET_ANDROID)
+-    InfinityScriptPersistence::Admit(invokerThread->GetId(),
+-      (addon ? addon->ID() : "unidentified") + ":" + URIUtils::GetFileName(script));
+-    if (checkpointContract == "command_center" || checkpointContract == "compat")
+-      InfinityScriptPersistence::RegisterParticipant(invokerThread->GetId());
+-#endif
+-    InfinityStartupTrace::Record(InfinityStartupTrace::Stage::ReusedDispatch, invokerThread->GetId(), 0, 0, m_scripts.size());
+-    invokerThread->Execute(script, arguments);
+-
++    const auto admit = [&]() {
++      if (addon != NULL)
++        m_lastInvokerThread->SetAddon(addon);
++
++      const auto existing = m_scripts.find(invokerThread->GetId());
++      if (existing != m_scripts.end())
++        existing->second.checkpointContract = checkpointContract;
++#if defined(TARGET_ANDROID)
++      InfinityScriptPersistence::Admit(invokerThread->GetId(),
++        (addon ? addon->ID() : "unidentified") + ":" + URIUtils::GetFileName(script));
++      if (checkpointContract == "command_center" || checkpointContract == "compat")
++        InfinityScriptPersistence::RegisterParticipant(invokerThread->GetId());
++#endif
++      InfinityStartupTrace::Record(InfinityStartupTrace::Stage::ReusedDispatch, invokerThread->GetId(), 0, 0, m_scripts.size());
++      m_lastPluginHandle = pluginHandle;
++    };
++    if (!invokerThread->RestartIfParked(script, arguments, admit))
++      return -1;
+     return invokerThread->GetId();
+   }
+
+-  m_lastInvokerThread = std::make_shared<CLanguageInvokerThread>(languageInvoker, this, reuseable);
+-  if (m_lastInvokerThread == NULL)
+-    return -1;
+-
++  auto invokerThread = std::make_shared<CLanguageInvokerThread>(selected, this, reuseable);
+   if (addon != NULL)
+-    m_lastInvokerThread->SetAddon(addon);
+-
+-  m_lastInvokerThread->SetId(m_nextId++);
+-  m_lastPluginHandle = pluginHandle;
+-
+-  LanguageInvokerThread thread = {m_lastInvokerThread, script, false, checkpointContract};
+-  m_scripts.insert(std::make_pair(m_lastInvokerThread->GetId(), thread));
+-  m_scriptPaths.insert(std::make_pair(script, m_lastInvokerThread->GetId()));
+-  // Create signals its start event before running the script. Do not let
+-  // BeginShutdown pass this registration before the thread is actually started.
+-  CLanguageInvokerThreadPtr invokerThread = m_lastInvokerThread;
++    invokerThread->SetAddon(addon);
++  invokerThread->SetId(m_nextId++);
++  if (reuseable)
++  {
++    if (m_lastInvokerThread)
++      m_lastInvokerThread->RetireWhenIdle();
++    m_lastInvokerThread = invokerThread;
++    m_lastPluginHandle = pluginHandle;
++  }
++
++  LanguageInvokerThread thread = {invokerThread, script, false, checkpointContract};
++  m_scripts.insert(std::make_pair(invokerThread->GetId(), thread));
++  m_scriptPaths.insert(std::make_pair(script, invokerThread->GetId()));
++  // Keep registration and launch serialized with BeginShutdown.
+ #if defined(TARGET_ANDROID)
+   InfinityScriptPersistence::Admit(invokerThread->GetId(),

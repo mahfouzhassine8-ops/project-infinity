@@ -1,0 +1,148 @@
+// Host adapter for the exact Init block. Real SQLite, signed hashes, isolated paths.
+#include <openssl/sha.h>
+#include <sqlite3.h>
+#include <cassert>
+#include <cstdio>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+#include <initializer_list>
+namespace InfinityStartupTrace {bool owned=true; bool InfinityProcess(){return owned;}}
+struct CSpecialProtocol {static bool ComparePath(std::string a,std::string b){return a==b;}};
+namespace KODI::UTILITY {
+struct CDigest {
+  enum class Type { SHA256 };
+  std::string input;
+  CDigest(Type){}
+  void Update(const std::string& x){input+=x;}
+  std::string Finalize(){
+    unsigned char output[32];
+    SHA256(reinterpret_cast<const unsigned char*>(input.data()),input.size(),output);
+    char hex[65];
+    for(int i=0;i<32;i++)std::sprintf(hex+i*2,"%02x",output[i]);
+    return hex;
+  }
+};
+}
+std::map<std::string,std::string> hashes;
+struct CUtil{
+  static std::string GetFileDigest(const std::string& p,KODI::UTILITY::CDigest::Type){return hashes.at(p);}
+};
+enum class AddonDisabledReason {NONE=0,USER=1,INCOMPATIBLE=2,PERMANENT_FAILURE=3};
+enum class AddonType {UNKNOWN};
+struct Dep {std::string id; bool optional=false; int versionMin=1,version=1;};
+struct Addon {
+  std::string path,version;
+  const std::string& Path(){return path;}
+  Addon& Version(){return *this;}
+  std::string asString(){return version;}
+  std::vector<Dep> deps;
+  const auto& GetDependencies(){return deps;}
+  bool compatible=true;
+  bool MeetsVersion(int,int){return compatible;}
+};
+using Disabled=std::map<std::string,AddonDisabledReason>;
+struct Database {
+  sqlite3* db{};
+  Database(){assert(sqlite3_open(":memory:",&db)==SQLITE_OK);exec(R"ddl(@@DDL@@)ddl");}
+  ~Database(){sqlite3_close(db);}
+  void exec(const std::string& q){
+    assert(sqlite3_exec(db,q.c_str(),nullptr,nullptr,nullptr)==SQLITE_OK);
+  }
+  std::string PrepareSQL(const char* sql,const char* id){
+    auto s=sqlite3_mprintf(sql,id);
+    std::string result=s;
+    sqlite3_free(s);return result;
+  }
+  bool ExecuteQuery(const std::string& s){
+    if(fail)return false;
+    if(race)exec("UPDATE installed SET disabledReason=1 WHERE enabled=0");
+    exec(s);return true;
+  }
+  bool race=false,fail=false;
+  bool GetDisabled(Disabled& d){
+    return sqlite3_exec(db,"SELECT addonID,disabledReason FROM installed WHERE enabled=0",
+      [](void* ctx,int,char** v,char**){static_cast<Disabled*>(ctx)->emplace(v[0],static_cast<AddonDisabledReason>(std::stoi(v[1])));return 0;},&d,nullptr)==SQLITE_OK;
+  }
+};
+struct Manager {
+  Database db;
+  Database* m_database=&db;
+  Disabled m_disabled;
+  std::map<std::string,std::shared_ptr<Addon>> info;
+  auto GetAddonInfo(std::string name,AddonType){return info[name];}
+  bool IsAddonDisabled(const std::string& id){return m_disabled.count(id)>0;}
+  bool IsAddonDisabledWithReason(const std::string& id,AddonDisabledReason r){
+    return IsAddonDisabled(id) && m_disabled.at(id)==r;
+  }
+  void apply(){
+    m_disabled.clear();
+    assert(db.GetDisabled(m_disabled));
+    @@BLOCK@@
+  }
+};
+int main(){
+  std::string key,h;
+  while(std::cin>>key>>h)hashes[key]=h;
+  std::vector<std::pair<std::string,std::string>> targets={@@TARGETS@@};
+  int tested=0;
+  for(auto [id,version]:targets){
+    for(auto test:{"cohort","enabled","disabled","incompatible","permanent","origin","used","updated",
+                   "later","no_date","no_anchor","overlay","wrong_version","missing","nocore","oldcore",
+                   "disabledcore","otherprocess","race","db_error","damaged","absent","dep_missing","dep_old","dep_disabled"}){
+      const std::string check=test;
+      if(check.find("dep_")==0 && id!="plugin.infinity.latestreleases")continue;
+      Manager m;
+      auto& db=m.db;
+      auto root="special://xbmc/addons/"+id+"/";
+      auto info=std::make_shared<Addon>();
+      info->path=root;info->version=version;
+      info->deps.push_back({"xbmc.python"});
+      m.info[id]=info;
+      m.info["xbmc.python"]=std::make_shared<Addon>();
+      if(id=="plugin.infinity.latestreleases"){
+        info->deps.push_back({"plugin.video.umbrella"});
+        m.info["plugin.video.umbrella"]=std::make_shared<Addon>();
+      }
+      db.exec("INSERT INTO installed(addonID,enabled,installDate) VALUES('"+id+"',0,'2026-12-01 14:17:00'),('script.infinity.commandcenter',1,'2026-12-01 14:17:00'),('service.infinity.refresh',0,'2026-12-01 14:17:00')");
+      auto set=[&](std::string s){db.exec("UPDATE installed SET "+s+" WHERE addonID='"+id+"'");};
+      if(check=="enabled")set("enabled=1");
+      if(check=="disabled")set("disabledReason=1");
+      if(check=="incompatible")set("disabledReason=2");
+      if(check=="permanent")set("disabledReason=3");
+      if(check=="origin")set("origin='repo'");
+      if(check=="used")set("lastUsed='2026-12-02 01:00:00'");
+      if(check=="updated")set("lastUpdated='2026-12-02 01:00:00'");
+      if(check=="later")set("installDate='2026-12-02 01:00:00'");
+      if(check=="no_date")set("installDate=NULL");
+      if(check=="no_anchor")db.exec("DELETE FROM installed WHERE addonID='script.infinity.commandcenter'");
+      if(check=="overlay")info->path="special://home/addons/"+id+"/";
+      if(check=="wrong_version")info->version+=".0";
+      if(check=="missing")m.info.erase(id);
+      if(check=="nocore")m.info.erase("xbmc.python");
+      if(check=="oldcore")m.info["xbmc.python"]->compatible=false;
+      if(check=="disabledcore")db.exec("INSERT INTO installed(addonID,enabled,disabledReason) VALUES('xbmc.python',0,1)");
+      if(check=="dep_disabled")db.exec("INSERT INTO installed(addonID,enabled,disabledReason) VALUES('plugin.video.umbrella',0,1)");
+      if(check=="dep_old")m.info["plugin.video.umbrella"]->compatible=false;
+      if(check=="dep_missing")m.info.erase("plugin.video.umbrella");
+      db.race=check=="race";db.fail=check=="db_error";
+      InfinityStartupTrace::owned=check!="otherprocess";
+      auto orig=hashes.at(root+"addon.xml");
+      if(check=="damaged")hashes[root+"addon.xml"]=std::string(64,'0');
+      if(check=="absent")hashes[root+"addon.xml"]="";
+      int n=sqlite3_total_changes(db.db);
+      m.apply();m.apply();
+      hashes[root+"addon.xml"]=orig;
+      Disabled after;
+      assert(db.GetDisabled(after) && after==m.m_disabled);
+      assert(m.IsAddonDisabled("service.infinity.refresh"));
+      assert(m.IsAddonDisabled(id)==(check!="cohort" && check!="enabled"));
+      if(!db.race)assert(sqlite3_total_changes(db.db)==n+(check=="cohort"));
+      if(db.race)assert(after.at(id)==AddonDisabledReason::USER);
+      ++tested;
+    }
+  }
+  std::cout<<"PASS registration cases="<<tested<<" incl. idempotence, overlays, explicit decisions and racing disable"<<std::endl;
+}

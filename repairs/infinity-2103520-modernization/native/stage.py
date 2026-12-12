@@ -1,4 +1,4 @@
-"""Apply the two selected source backports to a new, verified 520 staging tree."""
+"""Apply the selected source corrections to a new, verified 520 staging tree."""
 from pathlib import Path
 import hashlib
 import json

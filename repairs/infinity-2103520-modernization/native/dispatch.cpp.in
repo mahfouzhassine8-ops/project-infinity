@@ -1,0 +1,207 @@
+#include "threads/CriticalSection.h"
+#include <condition_variable>
+#include <latch>
+#include <future>
+#include <iostream>
+#include <mutex>
+#include <memory>
+#include <set>
+namespace ADDON { using AddonPtr=std::shared_ptr<Addon>; }
+namespace InfinityShutdownTrace { struct Scope {template<class... T> Scope(T&&...) {} }; }
+namespace URIUtils {std::string GetExtension(const std::string& s){return s.substr(s.rfind('.'));}}
+namespace StringUtils {void ToLower(std::string&) {}}
+constexpr int LOGDEBUG=0;
+
+std::latch aSelected{1},bSelected{1},allowB{1},retire{1},entered{1},proceed{1};
+thread_local int request=0, checked=0;
+struct CFileUtils {
+  static bool Exists(const std::string&,bool) {
+    if (++checked==2) {
+      if(request==74){aSelected.count_down();bSelected.wait();}
+      if(request==75){bSelected.count_down();allowB.wait();}
+    }
+    return true;
+  }
+};
+
+struct CThread {
+  explicit CThread(const char*){}
+  std::atomic<bool> m_bStop{false},running{false};
+  std::thread worker;
+  virtual void OnStartup()=0;
+  virtual void Process()=0;
+  virtual void OnExit()=0;
+  virtual void OnException()=0;
+  bool IsRunning(){return running;}
+  void Create(){
+    running=true;
+    worker=std::thread([this]{OnStartup(); Process(); OnExit();running=false;});
+  }
+  void StopThread(bool wait){if(wait && worker.joinable())worker.join();}
+  virtual ~CThread(){StopThread(true);}
+};
+@@TYPES@@
+@@THREAD@@
+void CLanguageInvokerThread::OnException(){std::abort();}
+CScriptInvocationManager::~CScriptInvocationManager()=default;
+void CScriptInvocationManager::OnExecutionDone(int id) {
+  std::unique_lock lock(m_critSection);
+  m_scripts.at(id).done=true;
+}
+bool CScriptInvocationManager::CanAdmitCheckpointStartupLocked(
+    const std::string&,const ADDON::AddonPtr&,bool,const LanguageInvokerPtr&) const {return false;}
+namespace URIUtils {std::string GetFileName(const std::string& s){return s;}}
+namespace InfinityAndroidCheckpoint {std::string ClassifyScript(const std::string&,const std::string&){return "";}}
+namespace InfinityAddonQuarantine {
+  bool refuse=false;
+  bool ShouldSuppress(const std::string&,const std::string&){return refuse;}
+}
+constexpr int LOGINFO=0;
+#define TARGET_ANDROID
+@@DISPATCH@@
+#undef TARGET_ANDROID
+
+std::atomic<int> conflicts{},createdCount{},retiredCount{},calls{};
+struct Probe : ILanguageInvoker {
+  Probe():ILanguageInvoker(nullptr){}
+  Invoker py{};
+  std::thread::id owner;
+  bool stop(bool) override {return true;}
+  bool execute(const std::string&,const std::vector<std::string>& args) override {
+    if (py.m_threadState && owner!=std::this_thread::get_id()) {
+      // Do not actually restore a PyThreadState concurrently with its owner's finalizer.
+      ++conflicts;
+      return false;
+    }
+    if (!py.m_threadState) {
+      owner=std::this_thread::get_id();
+      py.id=GetId();
+      assert(Ledger::Pending(py.id));
+      assert(py.Create(py.m_threadState));
+      ++createdCount;
+    }
+    PyEval_RestoreThread(py.m_threadState);
+    assert(PyRun_SimpleString("import threading, time, io\ntime.sleep(0.001)\n")==0);
+    PyEval_ReleaseThread(py.m_threadState);
+    if (!args.empty() && args[0]=="busy"){entered.count_down();proceed.wait();}
+    setState(!args.empty() && args[0]=="fail"? InvokerStateFailed:InvokerStateScriptDone);
+    ++calls;
+    return true;
+  }
+  void onExecutionDone() override {
+    if (owner!=std::this_thread::get_id())return;
+    if(py.id==69)retire.wait();
+    PyEval_RestoreThread(py.m_threadState);
+    PyGC_Collect(); PyDict_Clear(PyImport_GetModuleDict()); PyGC_Collect(); PyErr_Clear();
+    Py_EndInterpreter(py.m_threadState);
+    PyThreadState_Swap(py.m_mainThreadState);
+    PyThreadState_Clear(py.m_mainThreadState);
+    PyThreadState_DeleteCurrent();
+    ++retiredCount;
+  }
+};
+struct Factory : ILanguageInvocationHandler { ILanguageInvoker* CreateInvoker() override {return new Probe;} };
+template<class T> void until(T ready){
+  auto deadline=std::chrono::steady_clock::now()+10s;
+  while(!ready()){assert(std::chrono::steady_clock::now()<deadline);std::this_thread::sleep_for(1ms);}
+}
+int main(int argc,char**argv){
+  assert(argc==3);
+  const bool before=std::string(argv[1])=="before";
+  const auto path=std::string(argv[2]);const std::wstring wide(path.begin(),path.end());
+  Py_SetPath(wide.c_str());Py_DontWriteBytecodeFlag=1; Py_OptimizeFlag=1;
+  Py_Initialize();
+  assert(!std::strncmp(Py_GetVersion(),"3.11.7",6));
+  main_state=PyThreadState_Get();
+  assert(PySys_AddAuditHook(InfinityPythonPersistence::Audit,nullptr)==0);
+  install_exact_fileio_hooks();
+  main_state=PyEval_SaveThread();
+  Trace::hostInfinity=true;
+  Factory factory;
+  CScriptInvocationManager mgr;
+  mgr.m_invocationHandlers[".py"]=&factory;
+  mgr.m_nextId=69;
+  auto start=[&](const char* s,bool reuse,int handle,std::string action="run"){
+    return mgr.ExecuteAsync(s,ADDON::AddonPtr{}, {action},reuse,handle);
+  };
+  auto idle=[&](int i,const char* s){
+    until([&]{std::unique_lock lk(mgr.m_critSection);return mgr.m_scripts.at(i).thread->Reuseable(s);});
+  };
+  auto done=[&](int i){
+    until([&]{std::unique_lock lk(mgr.m_critSection);return mgr.m_scripts.at(i).done;});
+  };
+  assert(start("a.py",true,10)==69);
+  until([]{return calls==1;});
+  idle(69,"a.py");
+  const int h=mgr.GetReusablePluginHandle("a.py");
+  assert(h==10);
+  int second=mgr.GetReusablePluginHandle("a.py");
+  assert(before?second==10:second==-1);
+  auto a=std::async(std::launch::async,[&]{request=74;return start("a.py",true,h);});
+  aSelected.wait();
+  auto b=std::async(std::launch::async,[&]{request=75;return start("a.py",true,11);});
+  bSelected.wait();
+  int first=a.get();
+  until([]{return calls==2 || conflicts!=0;});
+  assert(conflicts==(before?1:0));
+  std::cout<<"request 74 worker="<<first<<" duplicate owner="<<conflicts
+           <<" second handle="<<second<<std::endl;
+  if(before)assert(first==70);
+  allowB.count_down();int next=b.get();
+  until([&]{return calls==(before?2:3);});
+  retire.count_down();
+  if(!before){
+    idle(next,"a.py");
+    int busy=start("a.py",true,12,"busy");
+    entered.wait();
+    auto other=std::async(std::launch::async,[&]{return start("different.py",true,13);});
+    assert(other.wait_for(3s)==std::future_status::ready);
+    int displaced=other.get();
+    assert(displaced!=busy);
+    idle(displaced,"different.py");
+    proceed.count_down();done(busy);
+    int oneShot=start("different.py",false,-1);
+    assert(oneShot!=displaced);done(oneShot);
+    assert(mgr.GetReusablePluginHandle("different.py")==13);
+    mgr.m_checkpointStartupAdmissionClosed=true;
+    assert(start("different.py",true,13)==-1);
+    mgr.m_checkpointStartupAdmissionClosed=false;
+    InfinityAddonQuarantine::refuse=true;
+    assert(mgr.ExecuteAsync("different.py",std::make_shared<Addon>(),{},true,13)==-1);
+    InfinityAddonQuarantine::refuse=false;
+    idle(displaced,"different.py");
+    assert(start("different.py",true,13,"fail")==displaced);
+    done(displaced);
+    std::vector<std::future<int>> late;
+    for(int i=0;i<15;i++)late.emplace_back(std::async(std::launch::async,[&,i]{
+      return start("bulk.py",true,20+i);
+    }));
+    for(auto& f:late)assert(f.get()>=0);
+    until([]{return calls==22;});
+    int stopping=start("stop.py",true,60);
+    idle(stopping,"stop.py");
+    auto worker=mgr.m_scripts.at(stopping).thread;
+    worker->Stop(false);
+    done(stopping);
+#ifdef HAS_RESTART_GUARD
+    bool admitted=false;
+    assert(!worker->RestartIfParked("stop.py",{},[&]{admitted=true;}));
+    assert(!admitted);
+#endif
+    mgr.m_shutdownRequested=true;
+    assert(start("bulk.py",true,33)==-1);
+    assert(!conflicts);
+  }
+  for(auto& [id,record]:mgr.m_scripts)record.thread->Release();
+  for(auto& [id,record]:mgr.m_scripts)done(id);
+  mgr.m_lastInvokerThread.reset();
+  mgr.m_scripts.clear();
+  assert(createdCount==retiredCount);
+  assert(!Trace::dropped && !InfinityPersistenceWaitTrace::lostWait &&
+         !InfinityPersistenceWaitTrace::lostCompletion);
+  assert(Ledger::Get().protection.operations.empty());
+  std::cout<<"calls="<<calls<<" created="<<createdCount<<" retired="<<retiredCount
+           <<" trace loss=0 slow waits="<<InfinityPersistenceWaitTrace::nextCompletion<<std::endl;
+  PyEval_RestoreThread(main_state);
+  assert(Py_FinalizeEx()==0);
+}
