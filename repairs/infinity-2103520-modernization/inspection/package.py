@@ -13,6 +13,7 @@ from device import reference
 
 if __name__ == '__main__':
     files = {'__main__.py':(HERE/'device.py').read_bytes(),
+             'extra_milestones.py':(HERE/'extra_milestones.py').read_bytes(),
              'filter_fold_trace.py':(STARTUP/'filter_fold_trace.py').read_bytes(),
              'filter_continue_trace.py':(CONTINUE/'filter_continue_trace.py').read_bytes(),
              'reference.json':json.dumps(reference(Path(sys.argv[1])), sort_keys=True).encode()}

@@ -14,7 +14,7 @@ import threading
 import xml.etree.ElementTree as ET
 import zipfile
 
-from filter_fold_trace import filtered_lines
+from extra_milestones import filtered_lines
 
 PACKAGE = 'com.projectinfinity.kodi'
 BASE = '/sdcard/Android/data/' + PACKAGE + '/files/.kodi'

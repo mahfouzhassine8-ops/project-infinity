@@ -17,4 +17,4 @@ The utility reads the package identity, external manifests, selected XML and ser
 
 ## Reproduce from the repo
 
-From this directory run `python package.py PATH_TO_SIGNED_520.apk OUTPUT.pyz` and `python test_device.py OUTPUT.pyz`. The test double uses a POSIX host. The distributed archive includes the two retained 520 filters verbatim. SHA-256 of the tested archive is `2c0118a5b6ad1e2fa0de56712203f62430ed0257fbcbbca6fbd0ae52de318868`.
+From this directory run `python package.py PATH_TO_SIGNED_520.apk OUTPUT.pyz` and `python test_device.py OUTPUT.pyz`. The test double uses a POSIX host. The distributed archive includes the two retained 520 filters verbatim. A separate strict filter retains the remaining fixed-format 520 startup milestones, including GIL restore and admission refusals. SHA-256 of the tested archive is `46349f6d33ac44c4ed21e3e58337da71010ee8346a32406e0b4a06aec9df4723`.

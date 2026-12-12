@@ -12,3 +12,7 @@ Before implementation, authenticated the retained artifacts 14550142697, 1454995
 * Exercise remembered route failure, contract rejection, identity fallback and recovery decisions with read-only in-memory fixtures. No record writes, provider changes or new route approvals.
 * Correct the scheduled report-only monitor separately in the default-branch infrastructure tree. Check its pin, stable release handling, independent branches, Diggz provenance, failure handling and workflow permissions. No changes to the historical replay recipe.
 * Android, shutdown, Cast, device acceptance, signing and recovery checks are separate stages. No emulator, signing or engine rebuild for inspection. Production integration depends on verified defects and preservation.
+
+## USB evidence coverage follow-up
+
+The existing filter excludes 520 markers for dispatch, request refusal, runtime, GIL restore and Kodi initialization. Verify the additional fixed-format milestones against the signed source names, reject free text and unexpected stage names, check PID-separated correlation, and run the updated packaged utility only against simulated USB responses. The two retained diagnostic filters and application remain unchanged.
