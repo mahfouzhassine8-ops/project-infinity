@@ -1,5 +1,6 @@
 """Static contract tests against pinned 520 XML and Diggz source objects."""
 import ast
+import hashlib
 from pathlib import Path
 import re
 import subprocess
@@ -12,6 +13,38 @@ import skin as s
 SHA='6ab40f015114afff081b930059627fd828754810'
 
 
+def check_portal(raw):
+    root=ET.fromstring(raw)
+    resolved={}
+    for media,section in s.PORTAL_LISTS:
+        command=f'RunScript(script.extendedinfo,info={section})'
+        alternate=f'RunScript(script.diggzportal,info={section})'
+        for suffix,values in [('Action',[alternate,command]),
+                              ('Target',[hashlib.sha256(v.encode()).hexdigest() for v in (alternate,command)])]:
+            key='InfinityPortal'+media+suffix
+            choices=root.findall(f'variable[@name="{key}"]/value')
+            assert [n.text for n in choices]==values and len(choices)==2
+            assert choices[0].get('condition')==s.PORTAL_AVAILABLE and not choices[1].attrib
+            resolved['$VAR['+key+']']=values
+        current=[n for n in root.findall('include/item') if n.findtext('label')==media+' Portal']
+        assert len(current)==3
+        for n in current:
+            actions=n.findall('onclick')
+            assert n.get('id')=='4' and len(actions)==3
+            for branch in (0,1):
+                target=resolved[actions[1].text][branch]
+                assert target==resolved[n.findtext("property[@name='path']")][branch]
+                assert target==(alternate,command)[branch]
+                for notice in [actions[0], actions[2]]:
+                    token=re.search(r'\$VAR\[InfinityPortal(?:Movie|TV)Target\]',notice.text)[0]
+                    assert resolved[token][branch]==hashlib.sha256(target.encode()).hexdigest()
+    text=re.sub(r'\n  <variable name="InfinityPortal(?:Movie|TV)(?:Action|Target)">.*?</variable>',
+                '',raw.decode(),flags=re.S)
+    for key,values in resolved.items():
+        text=text.replace(key,values[1])
+    return text.encode()
+
+
 def check(apk,repo):
     def upstream(name):
         return subprocess.check_output(['git','-C',repo,'show',SHA+':omega/'+name]).decode()
@@ -21,7 +54,16 @@ def check(apk,repo):
             and getattr(decorator.func,'id','')=='route' and decorator.args}
     assert {'trailers','trending'} <= routes
     assert 'router.dispatch(handle, mode, params)' in upstream('tmdbm.trailers/resources/lib/default.py')
+    dependencies=set()
+    for addon in ('script.diggzportal','tmdbm.trailers'):
+        manifest=ET.fromstring(upstream(addon+'/addon.xml'))
+        dependencies.update(n.get('addon') for n in manifest.findall('requires/import')
+                            if n.get('optional')!='true')
+    assert set(s.PORTAL_REQUIRED)==(dependencies-{'xbmc.python'})|{'script.diggzportal'}
     process=upstream('script.diggzportal/resources/lib/process.py')
+    for section,kind in [('allmovies','movie'),('alltvshows','tv')]:
+        block=process.split("elif info == '"+section+"':",1)[1].split("elif info",1)[0]
+        assert "wm.open_video_list(media_type='"+kind+"',mode='filter')" in block
     assert 'wm.open_movie_info(movie_id=params.get(' in process and 'wm.open_tvshow_info(tmdb_id=params.get(' in process
     assert 'diggzportaltvinfo' in process and 'info == str(addon_ID_short())' in process
     with tempfile.TemporaryDirectory() as td, zipfile.ZipFile(apk) as z:
@@ -63,6 +105,7 @@ def check(apk,repo):
                         assert '?mode='+mode+'"' in item.findtext('onclick')
                 assert groups==3
                 removed=re.sub(br'\n    <item id="(?:9|10)">[^<]*<property name="id">[^<]*</property>\s*<property name="mainmenuid">4</property>\s*<label>(?:TMDbM Trailers|Trending Videos)</label>.*?</item>',b'',raw,flags=re.S)
+                removed=check_portal(removed)
             assert removed==original, name
     print('PASS exact reversibility, signed preimages, XML, dependencies, three projections and pinned upstream selectors')
 

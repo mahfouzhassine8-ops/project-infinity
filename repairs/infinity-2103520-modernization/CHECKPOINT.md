@@ -32,3 +32,11 @@ Owner selected cold startup and repeated relaunch on the connected Fold. Use onl
 ## Reusable-invoker handoff
 
 The retained on-device trace now shows a manager race, including both dispatch lock observations. Preselect the request 74/75 interleaving, reused vs fresh interpreter identity, non-reusable overlap, concurrent handle ownership, displaced idle and active workers, successful completion, error and stop, admitted request delivery, early-close and quarantine refusal. Reproduce on unmodified 520 before adapting Piers 6050b29d. Run integrated host concurrency with real CPython 3.11.7 and the 520 ledger for the demonstrated handoff. Keep checkpoint contracts, GIL code and existing ownership requirements unchanged.
+
+## Diggz portal handoff on affected menu entries
+
+The Fold's legacy ExtendedInfo manifest failed parsing. Check the alternative Diggz Portal list paths in all three projections per media type, retaining the enabled legacy choice and both notification hashes. Verify dependency gating, fallback, exact recovery of both 520 XML files, every unrelated control and the original navigation attributes. No third-party installs or edits.
+
+## Isolated compatibility participant after the observed Close refusal
+
+Use the authenticated 520 service, manifest, native classifier pins and engine handshakes with a temporary host profile only. Check registration, stale PID, early request, valid preparation, refused critical write, mismatched owner and the persistent writer fence on this single service. Keep this separate from packaging, never invoke the shutdown coordinator or use an installed profile. Check that each local receipt denies global authorization. This cannot confirm Android process exit.

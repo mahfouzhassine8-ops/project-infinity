@@ -17,3 +17,7 @@ Other version changes are listed in the watcher inventory. The collector compare
 ## Selected skin verification
 
 Run `python3 check.py SIGNED_520.apk PATH_TO_OMEGA_GIT`. The test reads source from the pinned Git objects without executing any Diggz code. Verified XML parsing, selector contracts, conditional visibility, unchanged IDs and order of all eight existing Movies items, exact byte restoration after removing additions, and rejection of drifted input. The two staged output hashes are in the stage receipt. This overlay has no installer, profile writer, version bump or manifest substitutions. It must not be applied to unknown skin versions. Actual enabled state, widget content, lighting, touch and both display layouts remain device gates.
+
+## Movie Portal and TV Portal
+
+All three projections of each Portal item have a path and a matching notification key. The replacement Fold's ExtendedInfo 10.23 manifest had an XML error at line 28. Portal 10.24.57 implements `allmovies` and `alltvshows` at `resources/lib/process.py:314–320`. The staged XML keeps enabled ExtendedInfo first. With legacy disabled and the new Portal and mandatory dependencies enabled, variables select the new paths and corresponding notification keys. Otherwise the original values remain. This cannot supply missing add-ons. Neither Portal nor TMDbM was present on the inspected device. The host test checks both commands in all six projections and exact restoration of the preimages.

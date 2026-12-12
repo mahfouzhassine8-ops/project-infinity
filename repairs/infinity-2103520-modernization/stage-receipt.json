@@ -19,6 +19,22 @@
     "xbmc/guilib/TextureManager.h": {
       "before": "0cb64e9e94fdb7446bca109a474b00b1a065cffa03686950ad5c1558506856e5",
       "after": "df4986729001067261dfc6b9a0083086e0b17728c746c64fa2a97488ce88693c"
+    },
+    "xbmc/addons/AddonManager.cpp": {
+      "before": "6de231bc742535a3f1f7180b1edf11b0db4d615836a3b5541acc95ba9207e620",
+      "after": "a68ec0e614c7ab84aeba31be7884adeaf21fa91c5b50f490189645f410a92c49"
+    },
+    "xbmc/interfaces/generic/LanguageInvokerThread.h": {
+      "before": "86810da8d7efc15014ab26c7bb900f0b25a4b214c754ab04985f2bb14753bcb8",
+      "after": "a4f24cfb099852f0079910c70bae1e9559341d174c9b5f61c51651e832d00cb5"
+    },
+    "xbmc/interfaces/generic/LanguageInvokerThread.cpp": {
+      "before": "1d33bf7b884ab192abf61d606cd004ec0983c9a4c9dbab59f0a90c63cb76186f",
+      "after": "a010aac772a09b51b6a4f82a68ef5761c313db210e9699f76e7f46b32341e2fd"
+    },
+    "xbmc/interfaces/generic/ScriptInvocationManager.cpp": {
+      "before": "314d4bbc4b5bdb6edd0172087bcd20e1eb855cebde0ad7f03fd58907547953d0",
+      "after": "30d0c78d1bcb71544b23baac020c4ed4711122c83aa429e8f8ced10e713c1426"
     }
   },
   "normalized_authority_members_verified": 7770,
@@ -35,11 +51,11 @@
   "selected_skin": {
     "assets/addons/skin.infinity.diggz/unified/DialogVideoInfo.xml": {
       "before": "5e79e8db63567c27753d8d058382d20ecc74b2bb21a32be2e96ebe1261f22b32",
-      "after": "d0aa79e89eb4f97d7d7a23a3cbaeec5e609c4fdb3b03f23a52f9f6ee0de251ac"
+      "after": "058f7ab3152b91a18ab1aef747a6e70e13c05a47333a532ee2a11b056c1e39e8"
     },
     "assets/addons/skin.infinity.diggz/unified/script-skinshortcuts-includes.xml": {
       "before": "544425b90d3cdccbf21b01b2cfff0f673fc592091dd8e3e8b83f53d5411dea18",
-      "after": "4c983641ca7922aaefe9bfdeb94ec7a51e04ce6503c66c094c94110a1c105238"
+      "after": "041cf4797533e3b94594560f819f79f3fb47fa9da16f8bdf33e1d1687ac357e2"
     }
   },
   "cobra": "2103445.cobra.1",

@@ -15,8 +15,13 @@ PINS = {DIALOG: '5e79e8db63567c27753d8d058382d20ecc74b2bb21a32be2e96ebe1261f22b3
 # Catalogued in Diggz repository 29. Required runtime dependencies must be enabled.
 TRAILERS = 'System.AddonIsEnabled(tmdbm.trailers) + System.AddonIsEnabled(inputstream.adaptive) + System.AddonIsEnabled(script.module.requests)'
 MOVIE_ITEMS = ((9,'TMDbM Trailers','trailers'),(10,'Trending Videos','trending'))
-PORTAL = ('!System.AddonIsEnabled(script.extendedinfo) + System.AddonIsEnabled(script.diggzportal) + '
-          'Skin.HasSetting(AutoExtendedInfo) + !String.IsEmpty(ListItem.UniqueID(tmdb))')
+PORTAL_REQUIRED = ('script.diggzportal', 'tmdbm.trailers', 'inputstream.adaptive',
+                   'script.module.requests', 'resource.images.studios.white', 'script.module.pil',
+                   'script.module.dateutil', 'plugin.video.themoviedb.helper', 'script.module.qrcode')
+PORTAL_AVAILABLE = '!System.AddonIsEnabled(script.extendedinfo) + ' + ' + '.join(
+    f'System.AddonIsEnabled({addon})' for addon in PORTAL_REQUIRED)
+PORTAL = PORTAL_AVAILABLE + ' + Skin.HasSetting(AutoExtendedInfo) + !String.IsEmpty(ListItem.UniqueID(tmdb))'
+PORTAL_LISTS = (('Movie', 'allmovies'), ('TV', 'alltvshows'))
 DETAILS = {'movie':'diggzportal', 'tvshow':'diggzportaltvinfo'}
 
 
@@ -31,6 +36,28 @@ def details(text):
         f'RunScript(script.diggzportal,info={action},id=$INFO[ListItem.UniqueID(tmdb)])</onload>\n'
         for media,action in DETAILS.items())
     return text.replace(marker,additions+marker)
+
+
+def portal_lists(text):
+    # The action, list-item path and before/after loading receipts use the
+    # same selector. The command is still a RunScript built-in in both cases.
+    variables = []
+    for media, section in PORTAL_LISTS:
+        old = f'RunScript(script.extendedinfo,info={section})'
+        new = f'RunScript(script.diggzportal,info={section})'
+        key = 'InfinityPortal' + media
+        for suffix, original, replacement in (
+                ('Action', old, new),
+                ('Target', hashlib.sha256(old.encode()).hexdigest(), hashlib.sha256(new.encode()).hexdigest())):
+            if text.count(original) != 6 or key + suffix in text:
+                raise ValueError('Unexpected Portal menu or variable')
+            variables.append(f'  <variable name="{key}{suffix}">\n'
+                             f'    <value condition="{PORTAL_AVAILABLE}">{replacement}</value>\n'
+                             f'    <value>{original}</value>\n  </variable>')
+            text = text.replace(original, '$VAR[' + key + suffix + ']')
+    if text.count('<includes>') != 1:
+        raise ValueError('Menu include root changed')
+    return text.replace('<includes>', '<includes>\n' + '\n'.join(variables))
 
 
 def menu(text):
@@ -66,7 +93,7 @@ def menu(text):
     result = re.sub(r'<item id="8">.*?</item>',extend,text,flags=re.S)
     if seen != 3:
         raise ValueError('Movies projections changed')
-    return result
+    return portal_lists(result)
 
 
 def adapt(name,raw):

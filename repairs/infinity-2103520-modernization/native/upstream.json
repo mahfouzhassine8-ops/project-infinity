@@ -270,7 +270,7 @@
         "xbmc/interfaces/test/CMakeLists.txt",
         "xbmc/interfaces/test/TestScriptInvocationManager.cpp"
       ],
-      "assessment": "requires whole reusable invoker reservation protocol, not shown by fresh Py_NewInterpreter milestones"
+      "assessment": "adapted handle reservation and worker ownership checks after retained Fold request 74 showed an initialized invoker dispatched on a fresh thread. Preserved 520 CPython, admission, quarantine and tracking."
     },
     {
       "sha": "e8f012a0ee54acb413e1be4caf5a65f47afc33d5",
