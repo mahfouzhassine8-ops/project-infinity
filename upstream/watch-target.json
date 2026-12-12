@@ -1,0 +1,30 @@
+{
+  "upstream": {
+    "repository": "xbmc/xbmc",
+    "tag": "21.3-Omega",
+    "commit": "a3a448d26b8d560a65655dab2cd122994dc4e146"
+  },
+  "runtime": {
+    "version_code": 2103520,
+    "source_commit": "497981978f880eea79fbc4a5dcd308c7725590e8",
+    "apk_sha256": "6fde8ec9abe3bd4cf0b6a669fb39f91378d1f3bd9ae56075b97268757df3a3b6",
+    "native_engine_sha256": "7a8600bd9279d708a7530aaf82dcbb2f295cf28a061635096f6d92a4e7ffca91",
+    "signer_sha256": "d7adeb68e9341596a02bd3262b737a0f45fc6e771ed7e60285437e833b58c6d7",
+    "engine_map_sha256": "84ab116a2c8c0b558d1b4a6ef698dfbbd74bca707c4407d3d860343d69b27072",
+    "accepted": false
+  },
+  "skin": {
+    "id": "skin.infinity.diggz",
+    "version": "1.0.5.275"
+  },
+  "health_center": {
+    "id": "script.kodihealthcenter",
+    "version": "2.5.28"
+  },
+  "diggz": {
+    "repository": "nebulous42069/Omega",
+    "ref": "e5f1b01fb2e52cffa4907168ddbb75a4eb8ffe36",
+    "index_sha256": "e114e4ac6b764c243eca411c218a109f029fedd824450afe991fc51b438539ae",
+    "bootstrap_sha256": "7946e70687ecc7b4cec4d2ad57887366d31f9966e88a5aa7797b4de5fee9d251"
+  }
+}

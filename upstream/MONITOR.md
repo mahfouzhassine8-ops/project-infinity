@@ -1,0 +1,5 @@
+# Infinity 2103520 source monitoring
+
+The scheduled job uses watch-target.json for the development target. The historical RC3 baseline.json and its manual replay recipe are kept separate. Each daily check reports published stable releases, stable-shaped tags without publication, Piers, master and Diggz independently. Nightly activity covers a rolling seven-day window by commit date. The Diggz comparison uses the catalogue at 520 signing time, not a claim about any particular device. The origin is the HTTPS index declared in Diggz Repository v29 at https://diggz1.me/diggzrepo/Diggz_Repo.zip. Only catalogue data from the fixed repository is read. No third-party code runs. Review the origin again before changing it.
+
+Selected verification covers source pins, prerelease exclusion, independent branch tips, overlapping commit windows, metadata-only Diggz changes, missing feeds, summary output and read-only workflow permissions. Run the focused watcher tests with python3 -m unittest discover -s upstream/tests -v. No application action or replay is part of monitoring.

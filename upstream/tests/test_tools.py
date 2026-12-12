@@ -233,7 +233,10 @@ class Contracts(unittest.TestCase):
             self.assertIn('persist-credentials: false',txt)
     def test_notification_scope_is_isolated(self):
         watcher=(ROOT.parent/'.github/workflows/infinity-kodi-watch.yml').read_text()
-        self.assertEqual(watcher.count('issues: write'),1)
+        self.assertNotIn('issues: write',watcher)
+        self.assertIn('python3 upstream/monitor.py',watcher)
+        self.assertNotIn('workflow_call',watcher)
+        self.assertNotIn('infinity-kodi-analyze',watcher)
         self.assertIn("cron: '17 13 * * *'",watcher)
         self.assertIn("github.ref == 'refs/heads/main'",watcher)
     def test_recipe_checkout_is_pinned_to_delivered_rc3(self):

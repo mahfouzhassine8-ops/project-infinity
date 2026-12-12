@@ -1,18 +1,8 @@
-# Infinity Kodi Update Watcher & Source Port Toolkit — v1
+# Infinity Kodi monitor and historical port toolkit
 
-**Delivery status: prepared locally, not deployed or running.**
-This folder and the three `infinity-kodi-*.yml` workflows are GitHub infrastructure.
-They are NOT an Infinity add-on, skin ZIP, firmware update, or installable APK.
+See [current monitoring](MONITOR.md) for the 2103520 development pin. The manual RC3 replay stays isolated for reproducibility.
 
-## In everyday terms
-
-The lookout checks official Kodi tags every day. A new stable-shaped source tag
-creates a GitHub issue addressed to the repository owner. The workshop then
-compares the new source with our known Kodi base and tries to carry Infinity's
-changes forward in an isolated source copy. Conflicts are reported rather than
-silently guessed away. The installed application never receives an automatic update.
-
-## Exact baseline — do not choose a similarly named branch
+## Historical replay only
 
 - Repository: `mahfouzhassine8-ops/project-infinity`.
 - Kodi: `21.3-Omega`, commit `a3a448d26b8d560a65655dab2cd122994dc4e146`.
@@ -36,32 +26,13 @@ recorded before a real engine migration; this toolkit does not invent that inven
 
 ### `Infinity | Kodi Update Watcher`
 
-Scheduled for **13:17 UTC daily**, plus manual Run workflow. The schedule becomes
-active only after deployment to the repository's default branch (`main`) and
-Actions is enabled. It checks official `xbmc/xbmc` tags, resolves annotated tags to
-commits, and verifies the old pinned tag has not moved. It excludes alpha/beta/RC
-names and GitHub Releases marked draft/prerelease. A GitHub Release 404 is
-reported as **source tag only**, not as evidence of available Android binaries.
-
-An issue is created once per new tag+commit, with an owner mention/assignment.
-Closed issues remain acknowledged. A moved previously detected tag creates a
-warning instead of automatically analyzing it. The newest newly announced target
-gets a source-only analysis. Other new stable targets still receive separate
-alerts and can be analyzed manually. If analysis fails after an alert, use the
-manual analysis workflow to retry; the daily watcher deliberately does not spam
-or recreate its issue. Check failures fail the workflow, not return 'up to date'.
-
-GitHub notification delivery depends on account/repository notification settings.
-This is not an in-app Infinity popup and not a scheduled ChatGPT message. There is
-no guarantee of exact cron delivery. GitHub can disable schedules in public
-repositories after 60 days without activity; check the Actions page and re-enable
-if necessary. No fake keepalive commits are generated.
+The daily 13:17 UTC job and manual dispatch publish four source reports in the Actions summary and artifact. Feed failures are explicit. No issue, port analysis or application build is triggered.
 
 ### `Infinity | Kodi Port Analysis`
 
 Manual inputs: target tag, optional expected target commit. Default target
 `21.3-Omega` is the installation acceptance/self-replay test, **not a new engine**.
-The watcher can call the same workflow for a newly detected stable source tag.
+Use this separately for historical research only.
 
 1. Check out the exact delivered RC3 recipe, independently of the infrastructure
    branch. Validate every source file against the archived recipe inventory.
@@ -93,8 +64,7 @@ This job does not invoke any old native-engine workflow.
 
 ## Where automatic work stops
 
-This v1 implements detection, notification, source comparison, ownership inventory
-and source-only patch replay. **It does not implement an automatic APK build for
+Monitoring stops at source review. Manual replay uses the archived inputs. **It does not implement an automatic APK build for
 an unknown future Kodi version.** An engineer must review conflicts and provide
 a target-specific build/toolchain adapter. That adapter must rebuild a coherent
 native/Java/resource/binary-add-on set rather than transplanting a new `libkodi.so`
@@ -115,7 +85,7 @@ not contain installed accounts, libraries, databases or provider configuration.
 
 - No `contents: write`, signing secrets, automatic merges/releases/installations,
   or automatic baseline updates in these workflows.
-- Only the notification job has `issues: write`; source analysis remains read-only.
+- The scheduled monitor and manual analysis both use read-only permissions.
 - No `pull_request_target`, untrusted source execution or cross-host API redirects.
 - Existing production scripts, workflow files, skin and companion ZIPs are not
   replaced by this package.
