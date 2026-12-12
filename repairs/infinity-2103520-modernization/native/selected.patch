@@ -2,7 +2,7 @@
 +++ b/xbmc/application/Application.cpp
 @@ -652,13 +652,14 @@
    CDatabaseManager &databaseManager = m_ServiceManager->GetDatabaseManager();
- 
+
 -  CEvent event(true);
 -  CServiceBroker::GetJobManager()->SubmitForCheckpoint("native_databases", "database-initialization", [&databaseManager, &event]() {
 +  // Set() still accesses the event after notifying the initialization thread.
@@ -12,7 +12,7 @@
 -    event.Set();
 +    event->Set();
    });
- 
+
    std::string localizedStr = g_localizeStrings.Get(24150);
    int iDots = 1;
 -  while (!event.Wait(1000ms))
@@ -38,11 +38,11 @@
    {
      if (g_fontManager.IsUpdating())
 @@ -711,5 +712,5 @@
- 
+
      std::vector<AddonInfoPtr> incompatibleAddons;
 -    event.Reset();
 +    event->Reset();
- 
+
      // Addon migration
 @@ -719,15 +720,15 @@
        {
@@ -51,7 +51,7 @@
 +            [event, &incompatibleAddons]() {
                if (CServiceBroker::GetRepositoryUpdater().CheckForUpdates())
                  CServiceBroker::GetRepositoryUpdater().Await();
- 
+
                incompatibleAddons = CServiceBroker::GetAddonMgr().MigrateAddons();
 -              event.Set();
 +              event->Set();
