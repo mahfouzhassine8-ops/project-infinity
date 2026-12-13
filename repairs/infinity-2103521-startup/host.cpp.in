@@ -1,0 +1,328 @@
+#define INFINITY_PERSISTENCE_WAIT_TRACE_HOST
+#include <Python.h>
+#define INFINITY_SCRIPT_OBSERVER_HOST
+#define INFINITY_STARTUP_TRACE_HOST
+#include "interfaces/python/InfinityPythonPersistence.h"
+#include "interfaces/generic/InfinityStartupTrace.h"
+
+#include <atomic>
+#include <barrier>
+#include <cassert>
+#include <chrono>
+#include <cstdio>
+#include <cstring>
+#include <execinfo.h>
+#include <thread>
+#include <vector>
+
+using namespace std::chrono_literals;
+namespace Ledger = InfinityScriptPersistence;
+namespace Trace = InfinityStartupTrace;
+namespace Hooks = InfinityPythonWriteHooks;
+
+// The fixture never loads an authenticated add-on. A call here is a test error.
+extern "C" int InfinityCommandCenterIdentityV1(const char*, char*, size_t, char*, size_t, unsigned int*)
+{
+  std::abort();
+}
+
+static PyThreadState* main_state = nullptr;
+struct Addon
+{
+  std::string ID() const { return "script.infinityqastartup.host"; }
+};
+struct Runtime
+{
+  PyThreadState* GetMainThreadState() const { return main_state; }
+};
+struct CServiceBroker
+{
+  static Runtime GetXBPython() { return {}; }
+};
+enum { LOGERROR };
+struct CLog
+{
+  template <class... Args> static void Log(Args&&...) {}
+  template <class... Args> static void LogF(Args&&...) {}
+};
+struct Invoker
+{
+  int id;
+  Addon fixture;
+  Addon* m_addon = &fixture;
+  PyThreadState* m_threadState = nullptr;
+  PyThreadState* m_mainThreadState = nullptr;
+  bool m_invokerOwnsGil = false;
+  std::string m_sourceFile;
+  int GetId() const { return id; }
+
+  bool Create(PyThreadState*& l_threadState)
+  {
+    bool newInterp = false;
+    // The retained code is inserted verbatim. The surrounding class supplies
+    // only the inputs needed to execute the boundary in a standalone process.
+#define TARGET_ANDROID
+#if defined(TARGET_ANDROID)
+      InfinityScriptPersistence::InitializationProgress(GetId(), "native.interpreter.main_state", 0);
+#endif
+      PyThreadState* owner = CServiceBroker::GetXBPython().GetMainThreadState();
+      if (owner == nullptr)
+      {
+        InfinityStartupTrace::Record(InfinityStartupTrace::Stage::MainStateMissing, GetId());
+        CLog::LogF(LOGERROR, "({}, {}) Python main thread state unavailable", GetId(), m_sourceFile);
+        return false;
+      }
+
+#if defined(TARGET_ANDROID)
+      InfinityScriptPersistence::InitializationProgress(GetId(), "native.interpreter.thread_state", 0);
+#endif
+@@CREATE@@
+#undef TARGET_ANDROID
+    assert(l_threadState && newInterp);
+    assert(!m_invokerOwnsGil);
+    return true;
+  }
+
+};
+#include <string>
+#include <unistd.h>
+#include <sys/syscall.h>
+#include <algorithm>
+namespace Obs=InfinityPythonPersistence;
+namespace W=InfinityPersistenceWaitTrace;
+extern "C" {
+ extern PyThread_type_lock import_lock;
+ extern unsigned long import_lock_thread;
+ extern int import_lock_level;
+ int __real_PyThread_acquire_lock(PyThread_type_lock,int);
+}
+static std::atomic<int> reached{0}, trigger{0}, child_waits{0}, service_done{0}, done{0}, finder{0}, stop_sent{0}, child_done{0},service_preserved{0};
+static std::atomic<unsigned long> child_token{0};
+static std::atomic<int> child_tid{0};
+static thread_local int task=-1;
+static std::atomic<int> pending[100], entered[100], created[100], retired[100];
+static std::atomic<long> tid[100];
+static std::atomic<unsigned long> token[100];
+static unsigned long long started;
+static std::string mode;
+static PyThreadState* service;
+@@HELPERS@@
+struct InfinityAndroidCheckpoint { static bool IsActive() {return false;} };
+static void* frames[100][48];
+static std::atomic<int> sizes[100];
+static void note(const char *event,int index=0){
+ fprintf(stderr,"%9llu us tid=%ld worker=%d %s\n",(unsigned long long)(Trace::Now()-started),syscall(SYS_gettid),index,event);
+}
+extern "C" int __wrap_PyThread_acquire_lock(PyThread_type_lock lk,int wait){
+ if(lk!=import_lock || !wait || task<0) return __real_PyThread_acquire_lock(lk,wait);
+ int n=sizes[task]?sizes[task].load():backtrace(frames[task],48);
+ sizes[task]=n;
+ pending[task]=1;
+ if(task==1){child_waits++;note("child_waits_global_import",task);}
+ int ok=__real_PyThread_acquire_lock(lk,wait);
+ pending[task]=0;
+ return ok;
+}
+// A delay at an actual stat of the standard library under FileFinder.
+// No lock is acquired, released or manufactured here.
+extern "C" int __real_stat64(const char*, struct stat64*);
+extern "C" int __wrap_stat64(const char* filename,struct stat64* st){
+ if(task==2 && created[2] && mode!="idle" && mode!="natural" && !finder.load() &&
+    import_lock_thread==PyThread_get_thread_ident()){
+   int saved=errno;
+   finder=1;
+   note("filefinder_stat_with_import_lock",2);
+   std::this_thread::sleep_for(260ms);
+   errno=saved;
+ }
+ return __real_stat64(filename,st);
+}
+static PyObject* flag(PyObject*,PyObject* obj){
+ const long n=PyLong_AsLong(obj);
+ if(n==0){task=1;child_token=PyThread_get_thread_ident();child_tid=syscall(SYS_gettid);reached=1;}
+ if(n==1)return PyLong_FromLong(trigger);
+ if(n==5){
+  auto* exc=PyErr_GetHandledException();
+  PyObject* tb=exc?PyException_GetTraceback(exc):nullptr;
+  while(tb){
+   auto* b=reinterpret_cast<PyTracebackObject*>(tb);
+   auto* code=PyFrame_GetCode(b->tb_frame);
+   fprintf(stderr,"interruption_frame=%s line=%d offset=%d child_owns_import=%d depth=%d\n",
+     PyUnicode_AsUTF8(code->co_name),PyFrame_GetLineNumber(b->tb_frame),b->tb_lasti,int(import_lock_thread==child_token),import_lock_level);
+   Py_DECREF(code);
+   auto* next=(PyObject*)b->tb_next;Py_XINCREF(next);Py_DECREF(tb);tb=next;
+  }
+  Py_XDECREF(exc);
+ }
+ if(n==3){child_done=1;note("child_finally",task);}
+ if(n==4)return PyLong_FromLong(stop_sent);
+ Py_RETURN_NONE;
+}
+static void run(const char *s){
+ auto* m=PyModule_GetDict(PyImport_AddModule("__main__"));
+ auto *r=PyRun_String(s,Py_file_input,m,m);
+ if(!r){if(!PyErr_ExceptionMatches(PyExc_SystemExit)) PyErr_Print();std::abort();} Py_DECREF(r);
+}
+static void snapshot(const char *when){
+ int pendingN=0,createdN=0,enteredN=0,retiredN=0;
+ int gil=0,start=0,ret=0,book=0;
+ for(unsigned i=0;i<std::min(Trace::next.load(),Trace::CAPACITY);++i){
+  auto &s=Trace::slots[i];if(!s.ready.load())continue;
+  auto &ev=s.event; if(ev.invoker<2)continue;
+  gil+=ev.stage==Trace::Stage::GilAcquired;start+=ev.stage==Trace::Stage::InterpreterCreate;ret+=ev.stage==Trace::Stage::InterpreterReturned;book+=ev.stage==Trace::Stage::InterpreterCreated;
+ }
+ for(int i=2;i<100;i++){
+  pendingN+=pending[i];createdN+=created[i];enteredN+=entered[i];retiredN+=retired[i];
+ }
+ fprintf(stdout,"mode=%s at=%s gil=%d create=%d returned=%d ledger_done=%d observer_begin=%d script_enter=%d retired=%d import_waiters=%d depth=%d owner_child=%d child_tid=%d child_import_waits=%d child_done=%d service_done=%d ledger_slow=%llu ledger_lost=%llu overflow=%u\n",mode.c_str(),when,gil,start,ret,book,createdN,enteredN,retiredN,pendingN,import_lock_level,int(import_lock_thread==child_token),child_tid.load(),child_waits.load(),child_done.load(),service_done.load(),W::nextCompletion.load(),W::lostWait.load()+W::lostCompletion.load(),Trace::dropped.load());fflush(stdout);
+}
+static void waitFor(std::atomic<int>& n, int desired, int ms=4000){
+ for(int i=0;i<ms && n.load()<desired;++i) std::this_thread::sleep_for(1ms);
+ if(n.load()<desired){note("fixture_wait_timeout");std::_Exit(90);}
+}
+static void worker(int id){
+ task=id;tid[id]=syscall(SYS_gettid);token[id]=PyThread_get_thread_ident();
+ Invoker inv{id};Ledger::Admit(id,"script.infinityqastartup.host:service.py");
+ assert(inv.Create(inv.m_threadState));
+ PyThreadState* me=inv.m_threadState;
+ PyEval_RestoreThread(me);
+ auto* g=PyModule_GetDict(PyImport_AddModule("__main__"));
+ static PyMethodDef func={"signal_test",flag,METH_O,nullptr};
+ auto* fn=PyCFunction_New(&func,nullptr);
+ assert(fn && !PyDict_SetItemString(g,"signal_test",fn));Py_DECREF(fn);
+ run("import sys, types, time\nvfs=types.ModuleType('xbmcvfs')\nvfs.File=object\nsys.modules['xbmcvfs']=vfs\n");
+ created[id]=1;
+ auto* c=Obs::Start(id,me->interp);
+ if(!c||!c->observer||PyErr_Occurred()){if(c)fprintf(stderr,"observer=%s\n",c->initializationStage.c_str()); if(PyErr_Occurred())if(!PyErr_ExceptionMatches(PyExc_SystemExit)) PyErr_Print();std::abort();}
+ entered[id]=1;
+ if(id==0){
+  if(getenv("OPEN_TXN"))run("import sqlite3\ncon=sqlite3.connect('negative-fixture.db')\ncon.execute('create table if not exists probe(i)')\ncon.execute('begin')\ncon.execute('insert into probe values (1)')\n");
+  service=me;
+  Trace::hostInfinity=false;
+  assert(!InfinityArmOrdinaryStop(me,false));
+  Trace::hostInfinity=true;
+  if(mode=="delay")run("shortcut=True");
+  else run("shortcut=False");
+  if(mode=="natural")run("natural=True");
+  else run("natural=False");
+  run("import threading\ndef child():\n try:\n  signal_test(0)\n  while not signal_test(1): time.sleep(.001)\n  if natural:\n   import importlib\n   while not signal_test(4):\n    try: importlib.import_module('qa_missing_optional_module')\n    except ModuleNotFoundError: pass\n  elif shortcut: time.sleep(.3)\n  else: import fractions\n except SystemExit:\n  signal_test(5)\n  raise\n finally: signal_test(3)\nthread=threading.Thread(target=child)\nthread.start()\n");
+  assert(!InfinityStopContext(me)->ordinaryStopArmed);
+  assert(!InfinityArmOrdinaryStop(me,true));
+  assert(!InfinityImportStopArmed(me));
+  assert(!InfinityImportStopArmed(me));
+  assert(!InfinityReturnedParent(c,me,me));
+  InfinityChildWait(me,true);
+  assert(InfinityReturnedParent(c,me,me));
+  assert(!InfinityReturnedParent(c,me,main_state));
+  note("service_script_returned_waiting_for_child",id);
+  while(true){
+   PyEval_ReleaseThread(me);
+   std::this_thread::sleep_for(100ms);
+   PyEval_RestoreThread(me);
+   auto *s=PyInterpreterState_ThreadHead(me->interp);
+   while (s && s==me) s=PyThreadState_Next(s);
+   if(!s && stop_sent.load())break;
+  }
+  InfinityChildWait(me,false);
+  assert(!InfinityReturnedParent(c,me,me));
+  note("service_child_retired",id);
+  snapshot("child_retired");
+  PyEval_ReleaseThread(me);PyEval_RestoreThread(me);
+ }else run("import threading, io, time\ntime.sleep(.001)\n");
+ auto* interp=me->interp;
+ Obs::Finish(c,me);
+ if(!c->finalized||c->waitingWorkers||c->preservePending){
+  if(id==0 && c->preservePending && getenv("OPEN_TXN")){
+   auto proof=Ledger::Snapshot();
+   for(const auto& b: proof.blockers)if(b.reason=="sqlite_pending_transaction_at_retirement"){
+    note("transaction_still_blocked",id);std::_Exit(42);
+   }
+   note("transaction_control_inconclusive",id);std::_Exit(41);
+  }
+  if(id==0 && c->preservePending){
+   note(PyErr_ExceptionMatches(PyExc_SystemExit)?"service_observer_pending_SystemExit":"service_observer_pending",id);
+   PyErr_Clear();service_preserved=1;
+  } else {note("observer_retirement_failure",id);std::_Exit(91);}
+ }
+ PyGC_Collect();PyDict_Clear(PyImport_GetModuleDict());PyGC_Collect();PyErr_Clear();
+ Py_EndInterpreter(me);Obs::End(c,interp);
+ PyThreadState_Swap(inv.m_mainThreadState); PyThreadState_Clear(inv.m_mainThreadState);PyThreadState_DeleteCurrent();
+ retired[id]=1;
+ if(id==0){service_done=1;note("service_retired",id);}else ++done;
+}
+static bool cancel(){
+ auto* m_threadState=service;
+ auto* ts=PyThreadState_New(m_threadState->interp);assert(ts);PyEval_RestoreThread(ts);
+ if(mode=="natural" && !pending[1]){
+   PyThreadState_Clear(ts);PyThreadState_DeleteCurrent();return false;
+ }
+ note("timeout_escalation",0);
+#define TARGET_ANDROID
+@@STOP@@
+#undef TARGET_ANDROID
+ assert(InfinityImportStopArmed(m_threadState));
+ assert(!InfinityImportStopArmed(main_state));
+ stop_sent=1;
+ PyThreadState_Clear(ts);PyThreadState_DeleteCurrent();return true;
+}
+int main(int argc,char**argv){
+ assert(argc==3);mode=argv[1];started=Trace::Now();
+ std::wstring python_path;for(const unsigned char c:std::string(argv[2]))python_path+=c;
+ Py_SetPath(python_path.c_str()); Py_DontWriteBytecodeFlag=1;Py_OptimizeFlag=1; Py_Initialize();
+ assert(std::strncmp(Py_GetVersion(),"3.11.7",6)==0);
+ run("import _imp\n_imp.acquire_lock()\n_imp.acquire_lock()\nassert _imp.lock_held()\n_imp.release_lock()\nassert _imp.lock_held()\n_imp.release_lock()\nassert not _imp.lock_held()\n");
+ assert(import_lock_level==0);
+ assert(!InfinityArmOrdinaryStop(PyThreadState_Get(),false));
+ Trace::hostInfinity=true;main_state=PyEval_SaveThread();
+ std::thread s(worker,0);
+ waitFor(reached,1);
+ std::vector<std::thread> jobs;
+ if(mode=="idle"){trigger=1;stop_sent=1;waitFor(service_done,1);}
+ if(mode=="natural"){
+  auto until=std::chrono::steady_clock::now()+5s;
+  std::this_thread::sleep_for(4850ms);
+  for(int i=2;i<8;++i)jobs.emplace_back(worker,i);
+  trigger=1;
+  std::this_thread::sleep_until(until);
+  for(int k=0;k<30000 && !stop_sent;++k){
+   if(pending[1] && cancel())break;
+   std::this_thread::sleep_for(30us);
+  }
+  if(!stop_sent)std::_Exit(93);
+ }else if(mode=="collision"||mode=="delay"||mode=="cooperate"){
+  auto deadline=std::chrono::steady_clock::now()+5s; if(mode!="cooperate")std::this_thread::sleep_for(4860ms);
+  jobs.emplace_back(worker,2);waitFor(finder,1);
+  trigger=1;
+  if(mode!="delay")waitFor(child_waits,1);
+  if(mode!="cooperate"){std::this_thread::sleep_until(deadline);if(mode!="delay") assert(pending[1]);cancel();}else stop_sent=1;
+ }else{jobs.emplace_back(worker,2);trigger=1;stop_sent=1;}
+ if(mode!="natural")for(int i=3;i<8;++i)jobs.emplace_back(worker,i);
+ waitFor(service_done,1);
+ jobs.emplace_back(worker,8);
+ for(int i=0;i<500 && !entered[8];++i)std::this_thread::sleep_for(1ms);
+ for(int i=9;i<=24;++i)jobs.emplace_back(worker,i);
+ for(int i=0;i<550 && (done<23||!service_done);++i)std::this_thread::sleep_for(10ms);
+ if(done<23){
+  PyEval_RestoreThread(main_state);snapshot("sample");PyEval_SaveThread();
+  for(int i=0;i<500 && done<23;++i)std::this_thread::sleep_for(10ms);
+ }
+ PyEval_RestoreThread(main_state);
+ snapshot("final");
+ for(int j=2;j<=24;++j)
+   fprintf(stderr,"worker_summary=%d tid=%ld same_token_as_exited_child=%d returned=%d entered=%d waiting=%d\n",j,tid[j].load(),int(token[j]==child_token),created[j].load(),entered[j].load(),pending[j].load());
+ printf("service_observer_pending=%d\n",service_preserved.load());fflush(stdout);
+ for(int i=1;i<100;++i)if(pending[i]){
+  fprintf(stderr,"waiting worker=%d tid=%ld matches_child_ident=%d frames=",i,tid[i].load(),int(token[i]==child_token));
+  for(int j=0;j<sizes[i];++j)fprintf(stderr,"%p ",frames[i][j]);
+  fprintf(stderr,"\n");
+ }
+ {
+  auto proof=Ledger::Snapshot();
+  fprintf(stderr,"ledger active=%zu blocking=%zu advisory=%zu\n",(size_t)proof.active,proof.blockingCount,proof.advisoryCount);
+  for(const auto& b:proof.blockers)if(b.blocking)fprintf(stderr,"blocker=%d reason=%s detail=%.120s\n",b.writerId,b.reason.c_str(),b.detail.c_str());
+ }
+ int result=(done==23&&service_done&&!service_preserved&&import_lock_level==0&&Ledger::Snapshot().blockingCount==0)?0:2;PyEval_SaveThread();
+ if(result)std::_Exit(result);
+ s.join();for(auto& t:jobs)t.join();
+ return 0;
+}

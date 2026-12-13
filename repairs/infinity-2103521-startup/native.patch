@@ -1,0 +1,104 @@
+--- a/xbmc/interfaces/python/PythonInvoker.cpp
++++ b/xbmc/interfaces/python/PythonInvoker.cpp
+@@ -108,6 +108,47 @@
+ 
+ 
+ #if defined(TARGET_ANDROID)
++// Per-interpreter state is accessed only while holding the GIL. No CPython
++// lock, Python allocation or invoker lock can be taken from the import hook.
++static InfinityPythonPersistence::Context* InfinityStopContext(PyThreadState* state) noexcept
++{
++  auto& contexts = InfinityPythonPersistence::Contexts();
++  const auto it = contexts.find(state->interp);
++  return it == contexts.end() ? nullptr : it->second;
++}
++
++extern "C" __attribute__((visibility("hidden")))
++int InfinityImportStopArmed(PyThreadState* state) noexcept
++{
++  const auto* ctx = InfinityStopContext(state);
++  return ctx && ctx->ordinaryStopArmed && !ctx->retiring;
++}
++
++static void InfinityChildWait(PyThreadState* main, bool waiting) noexcept
++{
++  if (auto* ctx = InfinityStopContext(main))
++    ctx->parentInChildWait = waiting;
++}
++
++static InfinityPythonPersistence::Context* InfinityArmOrdinaryStop(
++    PyThreadState* helper, bool checkpoint) noexcept
++{
++  if (checkpoint || !InfinityStartupTrace::InfinityProcess())
++    return nullptr;
++  auto* ctx = InfinityStopContext(helper);
++  if (!ctx || ctx->retiring)
++    return nullptr;
++  ctx->ordinaryStopArmed = true;
++  return ctx;
++}
++
++static bool InfinityReturnedParent(const InfinityPythonPersistence::Context* ctx,
++                                  PyThreadState* main, PyThreadState* target) noexcept
++{
++  return ctx && ctx->parentInChildWait && target == main && target->cframe &&
++         !target->cframe->current_frame;
++}
++
+ // Invoked ONLY on a native checkpoint's final interpreter retirement path.
+ // The GIL is already owned by this invoker thread. Never acquire it again.
+ // threading._shutdown() is CPython's real ordered callback protocol; unlike
+@@ -599,6 +640,9 @@
+ 
+   if (m_threadState)
+   {
++#if defined(TARGET_ANDROID)
++    InfinityChildWait(m_threadState, true);
++#endif
+     // The main Python script may have returned before the native close
+     // reached BeginAndroidCheckpoint(). Check the cooperative stop flag on
+     // *every* wait iteration, not just at python.bytecode_returned.
+@@ -671,6 +715,9 @@
+     return true;
+   }
+ 
++#if defined(TARGET_ANDROID)
++  InfinityChildWait(m_threadState, false);
++#endif
+   // pending calls must be cleared out
+   XBMCAddon::RetardedAsyncCallbackHandler::clearPendingCalls(m_threadState);
+   PyEval_ReleaseThread(m_threadState);
+@@ -872,9 +919,21 @@
+                                     line > 0 ? "frame_observed" : "no_python_frame", target);
+       });
+ #endif
++#if defined(TARGET_ANDROID)
++      const auto* ordinaryStop = InfinityArmOrdinaryStop(ts, InfinityAndroidCheckpoint::IsActive());
++#endif
+       PyThreadState* state = PyInterpreterState_ThreadHead(m_threadState->interp);
+       while (state)
+       {
++#if defined(TARGET_ANDROID)
++        // There is no script left to cancel on this state. A new SystemExit
++        // would be delivered to the observer's next Python call instead.
++        if (InfinityReturnedParent(ordinaryStop, m_threadState, state))
++        {
++          state = PyThreadState_Next(state);
++          continue;
++        }
++#endif
+         // Raise a SystemExit exception in python threads
+         Py_XDECREF(state->async_exc);
+         state->async_exc = PyExc_SystemExit;
+--- a/xbmc/interfaces/python/InfinityPythonPersistence.h
++++ b/xbmc/interfaces/python/InfinityPythonPersistence.h
+@@ -41,6 +41,9 @@
+   bool finalized{false};
+   bool preservePending{false};
+   bool waitingWorkers{false};
++  // CPython service-stop state, scoped to this interpreter and protected by the GIL.
++  bool parentInChildWait{false};
++  bool ordinaryStopArmed{false};
+   std::map<PyThreadState*,unsigned> checkedOpens;
+   std::map<PyThreadState*,unsigned> readonlyChildren;
+   std::map<PyThreadState*,std::string> sqliteTargets;
