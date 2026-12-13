@@ -1,5 +1,7 @@
 # Infinity 2103521 QA and 2103522 forward recovery
 
+**Fold acceptance — FAILED for Empty Shell on 2103521.** The owner observed the symptom again on the Fold after installing the QA update. Keep 521 unaccepted. The Android 17 follow-up below applies only to the disposable emulator. No trace from this recurrence has established the process lifetime, blocked operation or lock owner. The incident gives no new result for older saved movies, Cast or recovery.
+
 The development input is signed **2103520**. Both outputs retain the package `com.projectinfinity.kodi`, the sole permanent signer and Cobra `2103445.cobra.1`. This QA release leaves acceptance and the historical 2103514 checkpoint unchanged. No owner installation or profile changes were performed in this release step.
 
 | APK | Signed source | GitHub download | APK SHA-256 |
