@@ -1,0 +1,39 @@
+{
+  "engine": {
+    "digest": "sha256:db7e9eeb60b40327d5286b509664bcbed900f60e440d5e902379e0e6fe7e6fb4",
+    "id": 16646514731,
+    "name": "Infinity520-ARM64-49042006963-NO-INSTALLER",
+    "run": 49042006963,
+    "size_in_bytes": 202944066,
+    "source": "55238a1080d4d1fe387670f854c4e81518dc89ba",
+    "workflow_id": 451622517
+  },
+  "foundation": "6fde8ec9abe3bd4cf0b6a669fb39f91378d1f3bd9ae56075b97268757df3a3b6",
+  "inputs": {
+    ".github/workflows/infinity-combined-release.yml": "14ecca2f5ad2d9f01ccbd23df7b76437a9ccc8abf26e20548bbd355d69edaad0",
+    "repairs/infinity-2103518-empty-shell-20261119/DEVELOPMENT-BASELINE.json": "47f142ec7da7b17380144bae4431061f325e90585816ba81d0cf63465d955b76",
+    "repairs/infinity-2103518-empty-shell-20261119/mutex_qa_release.py": "5802c56bded371e3523d1de4ca6ae15f969af088afe32feb29b0c6237efbbca0",
+    "repairs/infinity-2103520-modernization/QA-SCOPE.md": "2de70f0c8b96e6d9ecb041a4b0dafdb21bdad9665634748c2102e843ccd164dd",
+    "repairs/infinity-2103520-modernization/diggz/skin.py": "669aefbbebdfa81998cb57b9aebb6302271929a6698e2e4d157ba1b885261525",
+    "repairs/infinity-2103520-modernization/linked-stage.json": "50898ae8b1c05838f960313e2870ca3adc96009593e8f040f3f11ad0c70df885",
+    "repairs/infinity-2103520-modernization/native/ARM64-REQUEST.json": "fb5e40b3b300cc5a8019f4215ef7451c8764c809891c425b5b477badc3d816e0",
+    "repairs/infinity-2103520-modernization/native/pins.json": "82dcf9b2f0bb064f1aa49deb7402347fcb86b197dd25e3c705ef9792c1451a68",
+    "repairs/infinity-2103520-modernization/native/selected.patch": "488be897736a0c9918bf7adfa8dbc28a5482b220752ab810a17f8aa3b1cadd75",
+    "repairs/infinity-2103520-modernization/package_qa.py": "a39bf5ec2a8874a4b8e53574d9dba24aac88e8676ad10b12b95fcd17c6d8b2bb",
+    "repairs/infinity-2103520-modernization/stage-receipt.json": "9ee0e0456c099daf49b80579a21323d1c4ef7fbb6103de0006f10ac91d8dd6f8"
+  },
+  "owner_acceptance": false,
+  "owners": {
+    "digest": "sha256:ab74e9d65854cdd273c580ed88d074c47f1f03f3114b39276a11cd364cd7e9d4",
+    "id": 14549224131,
+    "name": "Infinity518-Mutex-Prepared-44562466787",
+    "run": 44562466787,
+    "size_in_bytes": 660679565,
+    "source": "475c3ffaea779704332ca259d87866a8bd0898aa",
+    "workflow_id": 397702717
+  },
+  "versions": [
+    2103521,
+    2103522
+  ]
+}

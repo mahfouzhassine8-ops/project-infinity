@@ -1,0 +1,66 @@
+{
+  "phase": "LINKED_STAGE_ONLY",
+  "installer": false,
+  "fold_acceptance": false,
+  "commit": "55238a1080d4d1fe387670f854c4e81518dc89ba",
+  "archive_sha256": "db7e9eeb60b40327d5286b509664bcbed900f60e440d5e902379e0e6fe7e6fb4",
+  "engine_abi": {
+    "soname": "libkodi.so",
+    "needed": [
+      "libandroid.so",
+      "liblog.so",
+      "libjnigraphics.so",
+      "libmediandk.so",
+      "libdl.so",
+      "libm.so",
+      "libGLESv2.so",
+      "libEGL.so",
+      "libshairplay.so",
+      "libc++_shared.so",
+      "libc.so"
+    ],
+    "version_needs": [
+      [
+        "libdl.so",
+        "LIBC",
+        "none",
+        "4"
+      ],
+      [
+        "libm.so",
+        "LIBC",
+        "none",
+        "3"
+      ],
+      [
+        "libc.so",
+        "LIBC",
+        "none",
+        "2"
+      ]
+    ],
+    "exports": 136120,
+    "imports": 944,
+    "export_sha256": "b14c5ac25316b37d11eff161927947384663d4c06adf9910031f9bf0d0315924",
+    "import_sha256": "1d399a780931b9e07ee2e72a0fcd74ff8a8a539e0768db7444c9eb149763ef19"
+  },
+  "signed_520_sha256": "6fde8ec9abe3bd4cf0b6a669fb39f91378d1f3bd9ae56075b97268757df3a3b6",
+  "reviewed_sources": 9419,
+  "unchanged_sources": 9412,
+  "staged_map": "04abf9f0176d998dc27335fd65acfe2e9ceae6666582d30135ee5a762d1baa6c",
+  "proposed_member_changes": {
+    "assets/addons/skin.infinity.diggz/unified/DialogVideoInfo.xml": {
+      "before": "5e79e8db63567c27753d8d058382d20ecc74b2bb21a32be2e96ebe1261f22b32",
+      "after": "058f7ab3152b91a18ab1aef747a6e70e13c05a47333a532ee2a11b056c1e39e8"
+    },
+    "assets/addons/skin.infinity.diggz/unified/script-skinshortcuts-includes.xml": {
+      "before": "544425b90d3cdccbf21b01b2cfff0f673fc592091dd8e3e8b83f53d5411dea18",
+      "after": "041cf4797533e3b94594560f819f79f3fb47fa9da16f8bdf33e1d1687ac357e2"
+    },
+    "lib/arm64-v8a/libkodi.so": {
+      "before": "7a8600bd9279d708a7530aaf82dcbb2f295cf28a061635096f6d92a4e7ffca91",
+      "after": "242bef3f177dd72babbf0ec2556520e7d4cb8bc24a536ceb61b324b0773eeaa9"
+    }
+  },
+  "other_input_members_outside_stage": 7777
+}
