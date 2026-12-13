@@ -1,0 +1,45 @@
+{
+  "QA": {
+    "APK_sha256": "1d2b8aa11c98ccbfacdac57d62e3c22569b6739c19d4df92f61ffb283f686023",
+    "digest": "sha256:3c0b14661181527f90e22d9f83352e2de72688acc89c6edb9e1dddbfa986084f",
+    "id": 16670579951,
+    "name": "Infinity521-Startup-OriginalSigned-49102555539-QA",
+    "run": 49102555539,
+    "size_in_bytes": 330988094,
+    "source": "b6ea899e3037567a6d8c77a181eb84e9fc8c63f6",
+    "versionCode": 2103523,
+    "workflow_id": 397702717
+  },
+  "Recovery": {
+    "APK_sha256": "0e112d5a4bc159efc97014d5196ffa63f3380bff8532d5c3fb5d5cdaa4941cbd",
+    "digest": "sha256:6dbd711d23a72eeb62cf12790a4f58027f49c6e90a2b247a07283b826cffe5ed",
+    "id": 16672020876,
+    "name": "Infinity521-Startup-OriginalSigned-49102938351-Recovery",
+    "run": 49102938351,
+    "size_in_bytes": 330980076,
+    "source": "dfa02654be6b23b70f1c0527db5964362c2327a0",
+    "versionCode": 2103524,
+    "workflow_id": 397702717
+  },
+  "baseline": {
+    "APK_sha256": "b485b8cf539aa20d416a3a7cd09dc8c56e19ae2c2486b543101cb8b971c5d83f",
+    "digest": "sha256:60571c7fb340fdeec71671526d6c45ac9994f73ad20afcc0b262f50fe26f7548",
+    "id": 16647563970,
+    "name": "Infinity520-Quick-OriginalSigned-49048320052-QA",
+    "run": 49048320052,
+    "size_in_bytes": 330980377,
+    "source": "3e33e64b9d363c5350b66e9e54d961bca766e339",
+    "versionCode": 2103521,
+    "workflow_id": 397702717
+  },
+  "sources": {
+    ".github/workflows/infinity-saved-navigation-android.yml": "cfe05d9f23173e50064acb8f8cf0a02a62f24454e111fe1be10b90951b756a8a",
+    "repairs/infinity-2103514-targeted-20261118/typed_movie_playback_android.py": "01497b35310aa6736ac79e63ced2d76df9a5057e4fdd126f1a716431ee31a1e5",
+    "repairs/infinity-2103514-targeted-20261118/verify_android.py": "131e7f25f86e23a72c4f5a09b424ae5619eb2e61c29df75a0798969b9c6cf486",
+    "repairs/infinity-2103518-empty-shell-20261119/verify_android_mutex_qa.py": "93c0625252f639cb4c88a937c726605d62785784b1875a61c5b43f8d47d78b16",
+    "repairs/infinity-2103518-empty-shell-20261119/verify_android_startup.py": "e4a4886269d050e5b45153317754badfae13b9b19ff1d018efa6510cabfae57a",
+    "repairs/infinity-2103521-startup/SCOPE.md": "010bad2aa622d31093138f2e3730e83d3657721df30482009513a32c11397ae1",
+    "repairs/infinity-2103521-startup/android_overlap.py": "51fb8bc2d2ba74a5681988c5d4254ace4eaa92f66d4927ffb90587f82932200b",
+    "repairs/infinity-2103521-startup/verify_android_update.py": "36453d8a3148adf363370671b417188ac1ea75dbe6cfec119b547c83017af7b2"
+  }
+}
