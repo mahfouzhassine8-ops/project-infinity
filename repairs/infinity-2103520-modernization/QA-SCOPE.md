@@ -1,0 +1,5 @@
+# Owner selected quick update from signed 2103520
+
+Use the retained 55238a10 ARM64 archive and two verified Diggz XML transformations from 8f39b100. Keep original DEX files, component boundaries and owner signing. Check actual signed 520 preimages, seven source pins, signed library provenance, normalized authority, per-member hashes, version metadata, unchanged Cobra and approved source lineage for both outputs. Verify signer, alignment and identity before publishing the original-signed QA and forward recovery. Recovery restores signed 520 payload with forward metadata. No acceptance pointer change.
+
+Select Android 17 in-place upgrade on a disposable emulator from the signed 520 baseline through QA and recovery. Check UID, a synthetic profile marker, live interpreter/bytecode completion and enabled service/feed registration on QA. Keep this separate from packaging. No owner-device action. The live Fold incident and legacy playback behavior require owner testing. No claim of Empty Shell prevention or legacy playback repair.
