@@ -48,3 +48,7 @@ Check the overlap signature against the previously captured 520 USB stream with 
 ## ARM64 ABI correction after the first link
 
 Run 49039050258 linked the engine but failed exact symbol equality. Investigate the complete ABI.json. Restore the exact unsigned texture count, debug logging template types and const invoker reference. Keep new helpers private to the library, preserve previous field offsets and use a scoped worker lock. Select only the revised texture count/release case, worker overlap, retirement, stop/admission checks, 520 source and overlay hash gates and a corrected ARM64 link with the unchanged exact ABI criterion. Retain dependencies across retries. No device actions, signing or installation.
+
+## Independent linked payload comparison
+
+The first runner returned empty version arrays even though GNU readelf identifies LIBC version requirements. In addition to the existing CI gates, check the retained successful ARM64 archive directly against signed 520. Verify SHA-256, signed source pins, all imported and exported dynamic symbol identities, data object sizes, SONAME, dependencies and actual per-library GNU version requirements. Verify the exact three proposed member substitutions in memory only. No APK creation or installation. Reject absent version records, additions and drift.

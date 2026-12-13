@@ -55,12 +55,22 @@ Under `assets/addons/script.infinity.commandcenter/` the Home choice comes from 
 
 A verified native failure ticket would instead show that a destination was attempted. A dispatch return alone cannot confirm playback. The old Fold's exact branch is still unknown. No change to failure memory, identity validation, checkpoints or provider rules was made. If a Command Center compatibility change becomes necessary, present the exact dependency for owner approval first.
 
-## Replacement Fold and remaining gates
+## Replacement Fold
 
 The [USB session](inspection/README.md) ran on the Legion under Windows against the authenticated Android 17 installation. It identified skin.infinity.diggz 1.0.5.275, Xenon 5.3 and Xenon2 430.99.32. Both displays showed an empty Movies Latest Releases feed, populated movie add-ons and a Continue Watching card. [Registration](REGISTRATION.md) explains how the feed could be unavailable before Python dispatch. Portal and TMDbM were absent. The legacy ExtendedInfo manifest failed XML parsing. No third-party component was installed.
 
 The original saved-record file was private to the application. Android denied its contents. No corresponding navigation decision was captured. Umbrella 6.8.04 and POV 6.12.08 matched one of seven files each in the relevant installed contract sets. Seren 4.3.214 matched seven of seven. This can explain a limited chooser. It cannot identify the original rejection branch. No permission, record, contract or recovery behavior was changed.
 
-1. [Native-only link and ABI comparison](https://github.com/mahfouzhassine8-ops/project-infinity/actions/runs/49039050258) uses the selected seven-file stage. This job has no installer or signing credentials.
+## Native integration
+
+The [initial run](https://github.com/mahfouzhassine8-ops/project-infinity/actions/runs/49039050258) compiled and linked, then failed strict symbol equality. All 15 removals and 10 additions were weak definitions. The logging and formatting templates differed after the reuse log and unsigned texture count changed. The worker constructor received a non-const shared pointer reference, two helper methods became external symbols and an explicit lock call added another symbol.
+
+[55238a10](https://github.com/mahfouzhassine8-ops/project-infinity/commit/55238a1080d4d1fe387670f854c4e81518dc89ba) restores the original debug logging argument types, texture count type and const reference. It scopes the worker lock to the parked interval, keeps the new functions internal and retains the original member order. The changed texture and worker checks passed. The [second run](https://github.com/mahfouzhassine8-ops/project-infinity/actions/runs/49042006963) passed the same ABI gate and retained the dependencies. It produced the [native library archive](https://github.com/mahfouzhassine8-ops/project-infinity/actions/runs/49042006963/artifacts/16646514731) and [source and compilation evidence](https://github.com/mahfouzhassine8-ops/project-infinity/actions/runs/49042006963/artifacts/16647117769). The library archive is for engineering reuse only. It is not an installable application.
+
+[Independent comparison](verify_linked_stage.py) · [Result](linked-stage.json). GitHub archive SHA-256 `db7e9eeb60b40327d5286b509664bcbed900f60e440d5e902379e0e6fe7e6fb4`. Engine SHA-256 `242bef3f177dd72babbf0ec2556520e7d4cb8bc24a536ceb61b324b0773eeaa9`. The runner's parser returned empty version lists, so the downloaded engine was compared directly with the library inside signed 520 using GNU readelf. All 136,120 exported and 944 imported symbol identities, external data sizes, SONAME, 11 dependencies and three nonempty LIBC version requirements matched. The map matched all 9,419 selected source hashes, including the 9,412 unchanged paths. Only two skin XML files and the Infinity engine are proposed as payload replacements. The 7,777 other input members are outside this stage. There is no newly signed APK to compare yet.
+
+## Pending application verification
+
+1. Use the retained library for application integration. The Fold was left at the save warning during the inspection and the remote workstation subsequently went offline. Do not use Force Close to claim a clean launch.
 2. Verify availability of the compatibility participant, services, touch, context menus, layouts, themes, widgets, new choices, older and new playback, both offsets, startup and repeated relaunch, Search, Watchlist, tracking, Stop, Mark Watched and Cast in application-level checks. Run clean shutdown independently. These runtime checks are outstanding.
 3. Reserve forward codes through the release registry, compare all source and APK members, verify unchanged Cobra, the original signer and in-place installation with preserved data for the combined QA and forward recovery. Physical Fold acceptance and explicit owner promotion remain separate. No version or release was reserved for this checkpoint.
