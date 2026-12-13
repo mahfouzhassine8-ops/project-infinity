@@ -1,0 +1,351 @@
+{
+  "android_api": 37,
+  "baseline": {
+    "dataDir": "/data/user/0/com.projectinfinity.kodi",
+    "firstInstallTime": "2026-12-13 01:17:11",
+    "uid": "10234",
+    "versionCode": "2103520"
+  },
+  "candidate": {
+    "dataDir": "/data/user/0/com.projectinfinity.kodi",
+    "firstInstallTime": "2026-12-13 01:17:11",
+    "uid": "10234",
+    "versionCode": "2103521"
+  },
+  "chooser": [
+    {
+      "choices": [
+        "1:17 AM",
+        "A HIGHER EXPERIENCE",
+        "App version 2103521",
+        "CHOOSE YOUR",
+        "COBRA",
+        "EXPERIENCE",
+        "INFINITY",
+        "MORE THAN ENTERTAINMENT",
+        "Sunday, December 13, 2026",
+        "TWO UNIVERSES.",
+        "Version 2103445",
+        "Version 2103521"
+      ],
+      "focus": "unknown",
+      "selected": true,
+      "windows": [
+        "com.projectinfinity.kodi"
+      ]
+    }
+  ],
+  "completed_workers": {
+    "script.infinityqastartup.w0.s0": {
+      "complete": true,
+      "create": {
+        "addon": "script.infinityqastartup.w0.s0",
+        "invoker": 11,
+        "monotonic_us": 168654340,
+        "request": 0,
+        "stage": "interpreter.create",
+        "tid": 4909,
+        "value": 0
+      },
+      "lifecycle": [
+        {
+          "addon": "script.infinityqastartup.w0.s0",
+          "invoker": 11,
+          "monotonic_us": 168654340,
+          "request": 0,
+          "stage": "interpreter.create",
+          "tid": 4909,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 11,
+          "monotonic_us": 170416406,
+          "request": 0,
+          "stage": "interpreter.returned",
+          "tid": 4909,
+          "value": 1
+        },
+        {
+          "addon": null,
+          "invoker": 11,
+          "monotonic_us": 170416455,
+          "request": 0,
+          "stage": "interpreter.created",
+          "tid": 4909,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 11,
+          "monotonic_us": 170416482,
+          "request": 0,
+          "stage": "gil.restore_wait",
+          "tid": 4909,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 11,
+          "monotonic_us": 170416483,
+          "request": 0,
+          "stage": "gil.restore_acquired",
+          "tid": 4909,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 11,
+          "monotonic_us": 170416510,
+          "request": 0,
+          "stage": "kodi.initialize",
+          "tid": 4909,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 11,
+          "monotonic_us": 170492873,
+          "request": 0,
+          "stage": "kodi.initialized",
+          "tid": 4909,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 11,
+          "monotonic_us": 170493035,
+          "request": 0,
+          "stage": "observer.begin",
+          "tid": 4909,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 11,
+          "monotonic_us": 178969841,
+          "request": 0,
+          "stage": "observer.returned",
+          "tid": 4909,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 11,
+          "monotonic_us": 178970894,
+          "request": 0,
+          "stage": "bytecode.enter",
+          "tid": 4909,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 11,
+          "monotonic_us": 179775150,
+          "request": 0,
+          "stage": "bytecode.returned",
+          "tid": 4909,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 11,
+          "monotonic_us": 179775178,
+          "request": 0,
+          "stage": "execution.finished",
+          "tid": 4909,
+          "value": 0
+        }
+      ],
+      "timing": {
+        "begin": {
+          "monotonic_ns": 178973075642,
+          "tid": 4909
+        },
+        "end": {
+          "monotonic_ns": 179774508165,
+          "tid": 4909
+        }
+      }
+    },
+    "script.infinityqastartup.w0.s1": {
+      "complete": true,
+      "create": {
+        "addon": "script.infinityqastartup.w0.s1",
+        "invoker": 12,
+        "monotonic_us": 168649117,
+        "request": 0,
+        "stage": "interpreter.create",
+        "tid": 4910,
+        "value": 0
+      },
+      "lifecycle": [
+        {
+          "addon": "script.infinityqastartup.w0.s1",
+          "invoker": 12,
+          "monotonic_us": 168649117,
+          "request": 0,
+          "stage": "interpreter.create",
+          "tid": 4910,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 12,
+          "monotonic_us": 170413710,
+          "request": 0,
+          "stage": "interpreter.returned",
+          "tid": 4910,
+          "value": 1
+        },
+        {
+          "addon": null,
+          "invoker": 12,
+          "monotonic_us": 170413739,
+          "request": 0,
+          "stage": "interpreter.created",
+          "tid": 4910,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 12,
+          "monotonic_us": 170413745,
+          "request": 0,
+          "stage": "gil.restore_wait",
+          "tid": 4910,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 12,
+          "monotonic_us": 170413746,
+          "request": 0,
+          "stage": "gil.restore_acquired",
+          "tid": 4910,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 12,
+          "monotonic_us": 170413774,
+          "request": 0,
+          "stage": "kodi.initialize",
+          "tid": 4910,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 12,
+          "monotonic_us": 170490806,
+          "request": 0,
+          "stage": "kodi.initialized",
+          "tid": 4910,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 12,
+          "monotonic_us": 170491017,
+          "request": 0,
+          "stage": "observer.begin",
+          "tid": 4910,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 12,
+          "monotonic_us": 178826196,
+          "request": 0,
+          "stage": "observer.returned",
+          "tid": 4910,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 12,
+          "monotonic_us": 178840347,
+          "request": 0,
+          "stage": "bytecode.enter",
+          "tid": 4910,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 12,
+          "monotonic_us": 179652337,
+          "request": 0,
+          "stage": "bytecode.returned",
+          "tid": 4910,
+          "value": 0
+        },
+        {
+          "addon": null,
+          "invoker": 12,
+          "monotonic_us": 179652368,
+          "request": 0,
+          "stage": "execution.finished",
+          "tid": 4910,
+          "value": 0
+        }
+      ],
+      "timing": {
+        "begin": {
+          "monotonic_ns": 178842176704,
+          "tid": 4910
+        },
+        "end": {
+          "monotonic_ns": 179651179452,
+          "tid": 4910
+        }
+      }
+    }
+  },
+  "lost_samples": false,
+  "observer_started": true,
+  "owner_profile_used": false,
+  "physical_acceptance": false,
+  "profiles_preserved": true,
+  "recovery": {
+    "dataDir": "/data/user/0/com.projectinfinity.kodi",
+    "firstInstallTime": "2026-12-13 01:17:11",
+    "uid": "10234",
+    "versionCode": "2103522"
+  },
+  "registrations": {
+    "plugin.infinity.latestreleases": {
+      "enabled": false,
+      "version": "0.1.1"
+    },
+    "script.kodihealthcenter": {
+      "enabled": true,
+      "version": "2.5.28"
+    },
+    "service.infinity.compat": {
+      "enabled": true,
+      "version": "0.7.2"
+    }
+  },
+  "shutdown": "NOT_SELECTED",
+  "startup": {
+    "complete": true,
+    "engine_pid": 4690,
+    "installed_module_sha256": "df4ba2d3ebded8fbdcf3d5e281767ac3210e9ddadca2f8d2142c016ff1c17519",
+    "launch_ok": true,
+    "manifest_matched": true,
+    "manifest_readable": true,
+    "observed_module_sha256": "df4ba2d3ebded8fbdcf3d5e281767ac3210e9ddadca2f8d2142c016ff1c17519",
+    "process_observed": true,
+    "startup_trace": {
+      "addon": "script.infinity.commandcenter",
+      "bookkeeping_done_us": 157319489,
+      "create_us": 156392540,
+      "invoker": 0,
+      "returned_us": 157315457,
+      "tid": 4792
+    },
+    "trace_seen": true
+  },
+  "status": "PASS_INSTALL_OVER_STARTUP_AND_FORWARD_RECOVERY",
+  "trace_overflow": false
+}

@@ -1,5 +1,7 @@
 # Infinity 2103520 modernization checkpoint · December 12, 2026
 
+**Packaging update** — [Signed QA, forward recovery and Android results](QA-DELIVERY.md). The details below describe the original pre-signing checkpoint.
+
 **Both Fold failures remain open.** The existing signed 2103520 is the development input. It failed physical acceptance for Empty Shell and older Continue Playing entries. 2103514 remains an unchanged historical recovery checkpoint. No successor has been signed, installed or promoted.
 
 ## Source and preservation
