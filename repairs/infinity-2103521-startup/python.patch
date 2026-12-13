@@ -1,0 +1,57 @@
+--- a/Python/import.c
++++ b/Python/import.c
+@@ -207,7 +207,20 @@
+ _imp_acquire_lock_impl(PyObject *module)
+ /*[clinic end generated code: output=1aff58cb0ee1b026 input=4a2d4381866d5fdc]*/
+ {
++    extern __attribute__((visibility("hidden"))) void InfinityDeliverPendingExit(PyThreadState *);
++    extern __attribute__((visibility("hidden"))) int InfinityImportStopArmed(PyThreadState *);
++    PyThreadState *tstate = _PyThreadState_GET();
++    const int clear_on_entry = tstate->async_exc == NULL;
+     _PyImport_AcquireLock();
++    /* The caller cannot yet run its finally clause. Unwind only this
++       thread's first acquisition if SystemExit arrived while waiting. */
++    if (clear_on_entry && tstate->async_exc == PyExc_SystemExit &&
++        import_lock_level == 1 &&
++        import_lock_thread == PyThread_get_thread_ident() &&
++        InfinityImportStopArmed(tstate) && _PyImport_ReleaseLock() == 1) {
++        InfinityDeliverPendingExit(tstate);
++        return NULL;
++    }
+     Py_RETURN_NONE;
+ }
+ 
+--- a/Python/ceval.c
++++ b/Python/ceval.c
+@@ -1169,6 +1169,18 @@
+ }
+ 
+ 
++/* Preserve the interpreter's existing pending exception handoff, including
++   the eval breaker, for a cancelled import that cannot yet run finally. */
++__attribute__((visibility("hidden"))) void
++InfinityDeliverPendingExit(PyThreadState *tstate)
++{
++    PyObject *exc = tstate->async_exc;
++    tstate->async_exc = NULL;
++    UNSIGNAL_ASYNC_EXC(tstate->interp);
++    _PyErr_SetNone(tstate, exc);
++    Py_DECREF(exc);
++}
++
+ /* Handle signals, pending calls, GIL drop request
+    and asynchronous exception */
+ static int
+@@ -1211,11 +1223,7 @@
+ 
+     /* Check for asynchronous exception. */
+     if (tstate->async_exc != NULL) {
+-        PyObject *exc = tstate->async_exc;
+-        tstate->async_exc = NULL;
+-        UNSIGNAL_ASYNC_EXC(tstate->interp);
+-        _PyErr_SetNone(tstate, exc);
+-        Py_DECREF(exc);
++        InfinityDeliverPendingExit(tstate);
+         return -1;
+     }
+ 

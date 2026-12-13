@@ -1,0 +1,40 @@
+{
+  "engine": {
+    "digest": "sha256:c7fc9c5e526d7a33ee55cb41b693f2fa68e7c318138d04245d8262db9e1b2bad",
+    "id": 16670664379,
+    "name": "Infinity521-Startup-ARM64-49099430494-NO-INSTALLER",
+    "run": 49099430494,
+    "size_in_bytes": 202965719,
+    "source": "323cd363ec5a98254cb73f0b7dd9888184290c79",
+    "workflow_id": 452168587
+  },
+  "foundation": "b485b8cf539aa20d416a3a7cd09dc8c56e19ae2c2486b543101cb8b971c5d83f",
+  "inputs": {
+    ".github/workflows/infinity-combined-release.yml": "8b3556220bac85ee043cc26564df01aee95acec90cbf8b7a16e101203e5f589b",
+    "repairs/infinity-2103518-empty-shell-20261119/mutex_qa_release.py": "5802c56bded371e3523d1de4ca6ae15f969af088afe32feb29b0c6237efbbca0",
+    "repairs/infinity-2103520-modernization/QA-REQUEST.json": "220fb6f71e4d37d094a4bbe8346be1441b0c8c4e3771c142296cb63ddf1134e2",
+    "repairs/infinity-2103521-startup/ARM64-REQUEST.json": "dcd52b3e00d305af109117062b709d34731c98a29db7bc7e0a93417a7ae6f384",
+    "repairs/infinity-2103521-startup/SCOPE.md": "010bad2aa622d31093138f2e3730e83d3657721df30482009513a32c11397ae1",
+    "repairs/infinity-2103521-startup/baseline.json": "0034b7b42c731380ee07fea4adcc050e3b3b89e5b179b3a10f888ee717dbdcdf",
+    "repairs/infinity-2103521-startup/host-results.json": "77c0bb9fdaede656b81f393aa02a6f844c9914c58695a39d14bda9f410d0aa3b",
+    "repairs/infinity-2103521-startup/inputs.json": "c8350b0326d58b7614d6b4cd22576991acc9aea1632278dbd6601e11fbc940df",
+    "repairs/infinity-2103521-startup/linked-stage.json": "d612ffba0e70623f1ef8c3e61c1f0275fcc903a88921cbcf9f20de6e2c8a4d91",
+    "repairs/infinity-2103521-startup/native.patch": "6e151f139f256bb6b8ff3bd9b3196c999a0b514632c18ee466d046df373162ef",
+    "repairs/infinity-2103521-startup/package_qa.py": "a4ea4ccf49a00ff7a62755c6263e0d7ebf077cfc90e0d09d89e6e392fdc803b6",
+    "repairs/infinity-2103521-startup/python.patch": "f73249a74746d49b472253ba2d43ac3c6a84bc61f5726e29b1e1c629aa33da48"
+  },
+  "owner_acceptance": false,
+  "owners": {
+    "digest": "sha256:cd6ef120345acb0322d7d73bd3d667c36dc233b12ff0ad9a5aa341bab241f827",
+    "id": 16648092429,
+    "name": "Infinity520-Quick-Prepared-49047949633",
+    "run": 49047949633,
+    "size_in_bytes": 1320972696,
+    "source": "7120a65352a8fa654dabff1ad997647a9e358074",
+    "workflow_id": 397702717
+  },
+  "versions": [
+    2103523,
+    2103524
+  ]
+}
