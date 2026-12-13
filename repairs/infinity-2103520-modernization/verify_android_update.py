@@ -1,5 +1,7 @@
 """Android 17 package upgrade and focused startup checks on a disposable emulator."""
 import os
+import re
+from xml.etree import ElementTree
 from pathlib import Path
 import sys
 import time
@@ -8,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / 'repairs/infinity-2103518-empty-shell-20261119'))
 import verify_android_startup as startup
+import verify_android
 from verify_android import PACKAGE, PROCESS, PROFILE, adb, observe, launch_and_verify, package_record
 from verify_android_mutex_qa import fetch
 import common_release as release
@@ -75,7 +78,35 @@ def addon_info(addon):
 
 
 def check_boot(manifest, report):
-    boot = launch_and_verify(manifest, with_trace=True)
+    # The original probe polls pidof and the chooser, without reporting
+    # whether the foreground Activity ever received a selection.
+    adb('shell', 'svc', 'power', 'stayon', 'true')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP')
+    adb('shell', 'wm', 'dismiss-keyguard')
+    original = verify_android.choose_infinity
+    attempts = report['chooser'] = []
+
+    def observe_choice():
+        focus = observe('shell', 'dumpsys', 'window', 'windows')
+        active = re.search(r'mCurrentFocus=.{0,90}? ([a-zA-Z0-9.$_]+/[a-zA-Z0-9.$_]+)', focus)
+        clicked = original()
+        row = dict(focus=active.group(1) if active else 'unknown', selected=clicked)
+        attempts.append(row)
+        try:
+            tree = ElementTree.fromstring(observe('shell', 'cat', '/sdcard/infinity514-emulator-chooser.xml'))
+            row['windows'] = sorted({node.get('package', '') for node in tree.iter('node')})[:6]
+            row['choices'] = sorted({node.get('text', '') for node in tree.iter('node')
+                                     if node.get('package') == PACKAGE and node.get('text')})[:12]
+        except ElementTree.ParseError:
+            row['ui_dump_unavailable'] = True
+        release.save(REPORT, report)
+        return clicked
+
+    verify_android.choose_infinity = observe_choice
+    try:
+        boot = launch_and_verify(manifest, with_trace=True)
+    finally:
+        verify_android.choose_infinity = original
     report['startup'] = boot
     release.save(REPORT, report)
     require(boot['complete'], 'Command Center startup incomplete')
@@ -133,10 +164,23 @@ def run():
                   shutdown='NOT_SELECTED', physical_acceptance=False)
     report['candidate'] = upgrade(qa, request['QA']['versionCode'], before, sentinel)
     release.save(REPORT, report)
-    check_boot(manifest, report)
-    adb('root')
-    adb('wait-for-device')
-    report['recovery'] = upgrade(recovery, request['Recovery']['versionCode'], before, sentinel)
+    try:
+        check_boot(manifest, report)
+    except Exception:
+        # Diagnostic scope is confined to this unpopulated emulator.
+        lines = observe('logcat', '-d', '-v', 'brief', '-s', 'AndroidRuntime:E', 'DEBUG:E',
+                        'libc:F', 'linker:E', 'ActivityManager:I', 'ActivityTaskManager:I').splitlines()
+        report['launch_diagnostics'] = [line[:240] for line in lines
+                                        if PACKAGE in line or 'Fatal signal' in line or
+                                        'libkodi.so' in line or 'FATAL EXCEPTION' in line or
+                                        'UnsatisfiedLinkError' in line or 'Abort message:' in line][-40:]
+        release.save(REPORT, report)
+        raise
+    finally:
+        adb('root')
+        adb('wait-for-device')
+        report['recovery'] = upgrade(recovery, request['Recovery']['versionCode'], before, sentinel)
+        release.save(REPORT, report)
     report.update(status='PASS_INSTALL_OVER_STARTUP_AND_FORWARD_RECOVERY', profiles_preserved=True)
     release.save(REPORT, report)
 
