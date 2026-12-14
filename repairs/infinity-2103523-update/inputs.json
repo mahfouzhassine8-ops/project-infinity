@@ -1,0 +1,38 @@
+{
+  "baseline": {
+    "APK_sha256": "1d2b8aa11c98ccbfacdac57d62e3c22569b6739c19d4df92f61ffb283f686023",
+    "digest": "sha256:3c0b14661181527f90e22d9f83352e2de72688acc89c6edb9e1dddbfa986084f",
+    "id": 16670579951,
+    "name": "Infinity521-Startup-OriginalSigned-49102555539-QA",
+    "run": 49102555539,
+    "size_in_bytes": 330988094,
+    "source": "b6ea899e3037567a6d8c77a181eb84e9fc8c63f6",
+    "versionCode": 2103523,
+    "workflow_id": 397702717
+  },
+  "baseline_map": "215238474d4d4684cc0404cef66f4450fa12bde384c0c2d50618cacf9c84ecbc",
+  "engine": "7f7e59e2187f012541bca0ff30ab243af793af9673e860fe673d8240a3316d83",
+  "map": "ef7dc9682081a0733c27bd48d8bfea6cd8238a2eaea767505665293612c82173",
+  "mode": "arm64-only-no-installer",
+  "native": {
+    "xbmc/music/infoscanner/MusicInfoScanner.cpp": {
+      "after": "9b658e6734467768d37026424684277f0244ddeadd48fad759aded0e4bfb4ae5",
+      "before": "66fd0501d5fd7dd3dd6f36a54e090e7add232b40efe1a1133a4fdeb29524acd4"
+    },
+    "xbmc/utils/JobManager.cpp": {
+      "after": "49389be8f6323c4783cb67d764c93346205d35ef8960922b0c9be683400d6d36",
+      "before": "7c51c1329b5867a9b89924e0da0cd68ad8b8ab91c3664b152362f00375c6dced"
+    }
+  },
+  "python": {
+    "Python/ceval.c": {
+      "after": "a5b09f3471e420608b620e7729e3a98233f4fab9063fba25a23f4d4c44ec6e05",
+      "before": "a51d174a7ea36faac6955765a71c7c3e734eec3dc5012fb0bc0b5be25f079fcd"
+    },
+    "Python/import.c": {
+      "after": "8fa0c6333d4723ec4ae47237fcefd350111cf83bf0f1563dfca99dc51c55781a",
+      "before": "ea97f61e16b2ca6676d9bfa25e2b3604030b84d610911efe0f79681d10017875"
+    }
+  },
+  "python_sha512": "11e06f2ffe1f66888cb5b4e9f607de815294d6863a77eda6ec6d7c724ef158df9f51881f4a956d4a6fa973c2fb6fd031d495e3496e9b0bb53793fb1cc8434c63"
+}

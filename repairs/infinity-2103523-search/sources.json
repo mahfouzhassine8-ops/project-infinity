@@ -1,0 +1,97 @@
+[
+  {
+    "provenance": {
+      "addon": "plugin.video.otaku",
+      "version": "5.3.6",
+      "entrypoint": "default.py",
+      "family": "otaku-path-search-v1",
+      "source_repository": "https://github.com/Goldenfreddy0703/Otaku",
+      "source_commit": "d68e944d370022493839a63f3725c24d954c5582",
+      "raw_sha256": {
+        "addon.xml": "1f0cd3ad15c05f711fa7caad09aa39834d09ccfa0927b51668380a4c54f18ea5",
+        "default.py": "80006a7e2b1a09372780116ce1a09e6745b01264fbd5a578a75224521df18349",
+        "resources/lib/AniListBrowser.py": "d6c6f9fe0bb5157bb43a7b68e43aacef4365fac7085e7ba066f92a627aa0cd3a",
+        "resources/lib/Main.py": "d9661c468d7a8eb20afb17b6e4d35d2819f9f26c930e7ab33ee211822fdb0c51",
+        "resources/lib/MalBrowser.py": "97dccbd190e78ecba74302b9a4c6617f4f1e1926ab0e6e44dd09062f00b46122",
+        "resources/lib/MetaBrowser.py": "45bd94f4fc2e877b098a8a163d5c9890425afdac676d39e64756e237105f2596",
+        "resources/lib/OtakuBrowser.py": "0022ec357ed62597354c78be9bb1782a79af02236e93c997762864e370e3b957",
+        "resources/lib/ui/control.py": "362217933ed09e6a9004ea4ec652bbb71fd730c9fde08d7046a33f06f370349b",
+        "resources/lib/ui/router.py": "b8992af051f878538120042b0c456dd5a072105b5cd1536d849522f86538d824"
+      }
+    },
+    "sources": {
+      "default.py": "1a80fff376c4f695e9a66dcb8efd04e9de5bbb9247a3de9da728bd8d20def74a",
+      "resources/lib/AniListBrowser.py": "9966434a50103b89b1368630d559e5ea69b0f33b43277360fe4ebd9f92f15e3c",
+      "resources/lib/Main.py": "7e986e9ee91cddf8edab0bde8fec3de0adbe4b6acfab6df6299fd4492221d532",
+      "resources/lib/MalBrowser.py": "7bf5ddd777ae0b93d10124f81adbd71023608f91716f04706f95cc19c014bdce",
+      "resources/lib/MetaBrowser.py": "75c7499dcc8d6b1828b0f00ec6eaf7a1fd3471ff3136b36b144556dcab4d3b38",
+      "resources/lib/OtakuBrowser.py": "9ff1f21b174127fd4049200d410232eb93d5f1c80f857467a28b5203c673b612",
+      "resources/lib/ui/control.py": "ba7cf4418bd8291f3d2b2066b3fea0da272ebb1a87ce79e154a547faf7fdbc54",
+      "resources/lib/ui/router.py": "a12963282d2d40ed4ce6b7c6b20ecff8d29c11bd24148c97b760a40ac2d1a64b"
+    }
+  },
+  {
+    "provenance": {
+      "addon": "plugin.video.watchnixtoons2",
+      "version": "0.14.25",
+      "entrypoint": "default.py",
+      "family": "nixtoons-query-search-v1",
+      "source_repository": "https://github.com/OldManJax/repository.animaniac",
+      "source_commit": "45a213363c9a6f55a93e714c7274ed7c3bf83407",
+      "raw_sha256": {
+        "addon.xml": "750bf184461f22013498f7acc174f0711c8bf66b00a89d3100b3ed90003a1d2e",
+        "default.py": "aa2ce18fcbdf1a4076419e3e5b23b65d1dcc6abe0bf9edc66c206b4bfe8c7d75",
+        "lib/common.py": "826e411989c9d02b89ce6efe9715f3c74f7e241cbaca4bbac5c5f9999425c03e",
+        "lib/constants.py": "bb9578b06ba34417ea1406f81261479bf3079ffef92818027c598e53e5de7b46",
+        "lib/network.py": "6cd59019db4fddeb86d83596cc163bd56176f181efcd3f21cf4313554b564d66",
+        "lib/plugin.py": "df08410c1c54d453f7cdbebec70c60879f6ec7d06460f06a65c758a75d784ec9",
+        "lib/sites/wcoflix.py": "171a090d4e26b0f94a39a9dd1e48301849561abbaa6aec2fd7c6534f42273395",
+        "lib/sites/wcoforever.py": "5a8fe52886a516b146481bcbb41b11ea31f8bdbdf0f10a1664481d7a239dd213",
+        "lib/sites/wcostream.py": "9c7b2e051cf61e147e860494f8eaebe597e0eddf3ef883ea35c0fb7fa226fa0d"
+      },
+      "archive": "plugin.video.watchnixtoons2-0.14.25.zip",
+      "archive_sha256": "f66538b576c6865ee149e7ff282cdbbb2fc5ed48d2cd70c40b8ea93dc6b2c980",
+      "archive_url": "https://raw.githubusercontent.com/OldManJax/repository.animaniac/45a213363c9a6f55a93e714c7274ed7c3bf83407/plugin.video.watchnixtoons2/plugin.video.watchnixtoons2-0.14.25.zip"
+    },
+    "sources": {
+      "default.py": "d70758a5ce3b3e5f52e1f6efb95ca197b274483291267e5cc42aaa7533ef5fa8",
+      "lib/common.py": "b0590061180dced598d49424247883d47de5d3bbb4dcc524fc0a4b6457f17708",
+      "lib/constants.py": "9f25653beb6995df7309d321fb04b5cc2a200c3b33bb197847c524ece34c8fda",
+      "lib/network.py": "d00968f3ddfb913f338863f2a11a729c637003b006d9ce4fd576bd50a36b6c00",
+      "lib/plugin.py": "c3526341fd5090ca70c96318acd23910d8419e8b15902ba261e90df2fc137576",
+      "lib/sites/wcoflix.py": "eb3a98dd2065111a6ee85f6debccd42f81e05b2831628eac66ed94a8fa23c2b9",
+      "lib/sites/wcoforever.py": "30a6226a21e7a56c7d0e07bcb9f8869df089cbc71672773d45b316b7ea634682",
+      "lib/sites/wcostream.py": "fce147c0ea2fd890b49420ab6418e4186dabaf386c8a864bef1ea76f46bb6243"
+    }
+  },
+  {
+    "provenance": {
+      "addon": "plugin.video.absolution",
+      "version": "4.4.2",
+      "entrypoint": "absolution.py",
+      "family": "indexers-action-search-v1",
+      "source_repository": "https://github.com/unhingedthemes/zips",
+      "source_commit": "e734d57060963bba7ff8b38b31160f91a32db838",
+      "raw_sha256": {
+        "addon.xml": "5efe334ab127dc73691bbd24431e7d32795a1ac41ed2bb8acc96457280b54f07",
+        "absolution.py": "b8d1be56e2f39a46a766edc1b3ea26a98eb8bd2acbd1c41efcc95ab29b9170f2",
+        "resources/lib/indexers/movies.py": "c8bbbbd536af4f464972b2744e2e27f4389a7f528b344a80302919af942ced8c",
+        "resources/lib/indexers/navigator.py": "0ed42c85cf59343da0b895c52eb383a7170014e2a65ba0fad72bd585c32fd783",
+        "resources/lib/indexers/tvshows.py": "6a7c661fba905b0658dd4b1b1e04e5c67aa3b3a306e4b81fb3947024af90d618",
+        "resources/lib/modules/control.py": "94e27e98ed6ff771c6ef0949e22e05be0f54a274d64e1becb773cbb63d145b68",
+        "resources/lib/modules/router.py": "0290c37dbc34c9931f511532bd4bbe360b759c131dd7e92256f78a1b7a93d520"
+      },
+      "archive": "plugin.video.absolution-4.4.2.zip",
+      "archive_sha256": "1c92eded5188211fc2d54d45e0fa852cd818e948a0083dbef88f1f6ab4ffb599",
+      "archive_url": "https://raw.githubusercontent.com/unhingedthemes/zips/e734d57060963bba7ff8b38b31160f91a32db838/_zips/plugin.video.absolution/plugin.video.absolution-4.4.2.zip"
+    },
+    "sources": {
+      "absolution.py": "4c7b76b932e932e9145e3e8c8714de8cadf4a1bd9abf809fd55b4e87959b9f37",
+      "resources/lib/indexers/movies.py": "5aa33a87bd5da129104a7ba4b378dc9e8b1419cebfc49aae4456d0b4a3ed803c",
+      "resources/lib/indexers/navigator.py": "37cf7a9226ab0c45328524c4aaf62d29eda2ce8fcc928198e8324aad2efde913",
+      "resources/lib/indexers/tvshows.py": "7cde3b75c5c5a48518ee8090c5dbae7f5ac6f105d02c7bb01a125dfa4182ca42",
+      "resources/lib/modules/control.py": "6d4d887498714efdf8e863ea85c30386766d1aaabae57c445e8284383ffd14fd",
+      "resources/lib/modules/router.py": "6de24f2ae1ffbd07bf582019ee13985d61f670e8e0dba43e92d52aab83cf6026"
+    }
+  }
+]

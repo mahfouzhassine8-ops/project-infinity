@@ -10,7 +10,7 @@ on:
         type: choice
         required: true
         default: final-combined
-        options: [prepare-fastqa500, sign-fastqa500, final-combined, prepare-preview451, prepare-kodi452, prepare-kodi453, prepare-ui454-455, prepare-controlled456-457, review-controlled456-457, prepare-browser458-459, review-browser458-459, prepare-six460-461, review-six460-461, package-nine-quick-updates, verify-nine-update-recovery, prepare-nine-native462-463, package-umbrella-pov-462, verify-three-native, prepare-three, sign-three, watchlist-verify-native, prepare-watchlist, sign-watchlist, publish-watchlist, prepare-tracking-modules, prepare-tracking-release, sign-tracking, verify-network-native, prepare-network-modules, prepare-network-release, sign-network, sign-performance, sign-startup-internal-qa, sign-core-outcomes-qa, prepare-core-forward-recovery, sign-core-forward-recovery, prepare-essential-repair, sign-essential-repair, prepare-essential-recovery, sign-essential-recovery, prepare-movies-cast-modules, prepare-movies-cast-release, review-movies-cast-release, sign-movies-cast, prepare-cast-final, review-cast-final, sign-cast-final, prepare-cast-repair90, review-cast-repair90, sign-cast-repair90, prepare-cast-repair92, review-cast-repair92, sign-cast-repair92, prepare-cast-mkv94, review-cast-mkv94, sign-cast-mkv94, prepare-cast96-dolby, review-cast96-dolby, sign-cast96-dolby, prepare-cast98-hls, review-cast98-hls, sign-cast98-hls, prepare-six502-qa, sign-six502-qa, prepare-cast504-audio, sign-cast504-audio, prepare-cast506-hardware, sign-cast506-hardware, prepare-cast508-reader, sign-cast508-reader, prepare-cast510-dual, sign-cast510-dual, prepare-cast512-reliability, sign-cast512-reliability, prepare-514-scoped-qa, sign-514-scoped-qa, prepare-518-mutex-qa, sign-518-mutex-qa, prepare-520-quick, sign-520-quick, prepare-521-startup, sign-521-startup]
+        options: [prepare-fastqa500, sign-fastqa500, final-combined, prepare-preview451, prepare-kodi452, prepare-kodi453, prepare-ui454-455, prepare-controlled456-457, review-controlled456-457, prepare-browser458-459, review-browser458-459, prepare-six460-461, review-six460-461, package-nine-quick-updates, verify-nine-update-recovery, prepare-nine-native462-463, package-umbrella-pov-462, verify-three-native, prepare-three, sign-three, watchlist-verify-native, prepare-watchlist, sign-watchlist, publish-watchlist, prepare-tracking-modules, prepare-tracking-release, sign-tracking, verify-network-native, prepare-network-modules, prepare-network-release, sign-network, sign-performance, sign-startup-internal-qa, sign-core-outcomes-qa, prepare-core-forward-recovery, sign-core-forward-recovery, prepare-essential-repair, sign-essential-repair, prepare-essential-recovery, sign-essential-recovery, prepare-movies-cast-modules, prepare-movies-cast-release, review-movies-cast-release, sign-movies-cast, prepare-cast-final, review-cast-final, sign-cast-final, prepare-cast-repair90, review-cast-repair90, sign-cast-repair90, prepare-cast-repair92, review-cast-repair92, sign-cast-repair92, prepare-cast-mkv94, review-cast-mkv94, sign-cast-mkv94, prepare-cast96-dolby, review-cast96-dolby, sign-cast96-dolby, prepare-cast98-hls, review-cast98-hls, sign-cast98-hls, prepare-six502-qa, sign-six502-qa, prepare-cast504-audio, sign-cast504-audio, prepare-cast506-hardware, sign-cast506-hardware, prepare-cast508-reader, sign-cast508-reader, prepare-cast510-dual, sign-cast510-dual, prepare-cast512-reliability, sign-cast512-reliability, prepare-514-scoped-qa, sign-514-scoped-qa, prepare-518-mutex-qa, sign-518-mutex-qa, prepare-520-quick, sign-520-quick, prepare-521-startup, sign-521-startup, prepare-523-update, sign-523-update]
       prepared_run:
         description: Completed official controlled preparation run for read-only authority review
         type: string
@@ -5179,5 +5179,103 @@ jobs:
             startup521-signed/BUILD-RECEIPT.json
             startup521-signed/PRESERVATION.json
             startup521-signed/SIGNATURE.txt
+          if-no-files-found: error
+          retention-days: 90
+  infinity523-update-qa:
+    name: Signed 523 Home, Search and music scan candidate and forward recovery using the existing original signer
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'mahfouzhassine8-ops/project-infinity' && github.ref == 'refs/heads/work/infinity-2103460-nine-corrections-20261106' && (inputs.operation == 'prepare-523-update' || inputs.operation == 'sign-523-update')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    env:
+      GH_TOKEN: '${{ github.token }}'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {fetch-depth: 0, persist-credentials: false, show-progress: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with: {distribution: temurin, java-version: '21'}
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with: {packages: 'build-tools;35.0.0', log-accepted-android-sdk-licenses: false}
+      - name: Verify original signing policy and the exact reviewed 523 module payloads
+        if: inputs.operation == 'prepare-523-update'
+        run: |
+          python repairs/dual-experience-isolation-2103420/signer_policy.py check --out SIGNER-ROUTES.json
+          python repairs/infinity-2103523-update/package_qa.py modules
+      - name: Original authorized module signer after complete readback
+        if: inputs.operation == 'prepare-523-update'
+        env:
+          INFINITY_KEYSTORE_B64: ${{ secrets.INFINITY_KEYSTORE_B64 }}
+          INFINITY_STORE_PASSWORD: ${{ secrets.INFINITY_STORE_PASSWORD }}
+          INFINITY_KEY_PASSWORD: ${{ secrets.INFINITY_KEY_PASSWORD }}
+          INFINITY_KEY_ALIAS: ${{ secrets.INFINITY_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          echo "e0b8fa3aaa408b0f0f5ead43558d541e5ab1cbc566bc4038265a2d3dbff5aa2c  repairs/infinity-final-closure-2103407/SignInfinityModules.java" | sha256sum -c -
+          echo "8eaa8fb2e5128aaec09082db2465629b90267acb020c8e6fb03391c237552167  update523-modules/QA/INFINITY-MODULES.v1" | sha256sum -c -
+          echo "f58b1567e0ad50181440be0703814f548aff25453cee2e12ffdb8e74d335de19  update523-modules/Recovery/INFINITY-MODULES.v1" | sha256sum -c -
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$INFINITY_KEYSTORE_B64" | base64 -d > "$key"
+          javac --release 8 -g:none -d "$RUNNER_TEMP" repairs/infinity-final-closure-2103407/SignInfinityModules.java
+          for label in QA Recovery; do
+            java -cp "$RUNNER_TEMP" SignInfinityModules "$key" "update523-modules/$label/INFINITY-MODULES.v1"
+          done
+      - name: Key-free assembly, native link receipts and exact 2103523 preservation
+        if: inputs.operation == 'prepare-523-update'
+        run: python repairs/infinity-2103523-update/package_qa.py prepare
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: inputs.operation == 'prepare-523-update'
+        with:
+          name: 'Infinity523-Update-Prepared-${{ github.run_id }}'
+          path: update523-prepared/
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 90
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: inputs.operation == 'prepare-523-update'
+        with:
+          name: 'Infinity523-Update-Preparation-Evidence-${{ github.run_id }}'
+          path: |
+            update523-prepared/*/AUTHORITY-PROPOSAL.json
+            update523-prepared/*/PRESERVATION.json
+            update523-prepared/*/INFINITY-MODULES.v1.sig
+          if-no-files-found: error
+          retention-days: 90
+      - name: Verify the existing single original signing route
+        if: inputs.operation == 'sign-523-update'
+        run: python repairs/dual-experience-isolation-2103420/signer_policy.py check --out SIGNER-ROUTES.json
+      - name: Select the exact registered QA or forward recovery payload
+        if: inputs.operation == 'sign-523-update'
+        id: selected
+        run: python repairs/infinity-2103523-update/package_qa.py select
+      - name: Unchanged original APK signer, package identity and payload guard
+        if: inputs.operation == 'sign-523-update'
+        env:
+          INFINITY_KEYSTORE_B64: ${{ secrets.INFINITY_KEYSTORE_B64 }}
+          INFINITY_STORE_PASSWORD: ${{ secrets.INFINITY_STORE_PASSWORD }}
+          INFINITY_KEY_PASSWORD: ${{ secrets.INFINITY_KEY_PASSWORD }}
+          INFINITY_KEY_ALIAS: ${{ secrets.INFINITY_KEY_ALIAS }}
+        run: python repairs/dual-experience-isolation-2103420/assemble.py sign --apk '${{ steps.selected.outputs.apk }}' --jars movies-cast-original-dex-tools --work signer-dex --repository . --expected-head "$GITHUB_SHA" --expected-generation '${{ steps.selected.outputs.generation }}' --sdk "$ANDROID_HOME/build-tools/35.0.0" --out update523-signed
+      - name: Verify original certificate and every signed member against 2103523 and staging
+        if: inputs.operation == 'sign-523-update'
+        run: python repairs/infinity-2103523-update/package_qa.py verify
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: inputs.operation == 'sign-523-update'
+        with:
+          name: 'Infinity523-Update-OriginalSigned-${{ github.run_id }}-${{ steps.selected.outputs.kind }}'
+          path: update523-signed/
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: inputs.operation == 'sign-523-update'
+        with:
+          name: 'Infinity523-Update-Signed-Evidence-${{ github.run_id }}'
+          path: |
+            update523-signed/BUILD-RECEIPT.json
+            update523-signed/PRESERVATION.json
+            update523-signed/SIGNATURE.txt
           if-no-files-found: error
           retention-days: 90

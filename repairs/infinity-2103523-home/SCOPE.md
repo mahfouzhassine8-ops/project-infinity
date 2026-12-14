@@ -1,0 +1,8 @@
+# Selected 523 responsiveness checks
+
+The owner asked to investigate slow Home loading and Search responsiveness. Continue from the staged Search addition at c08d2d17 and the installed signed 2103523. No shutdown or relaunch test, phone writes, release, version allocation or baseline change.
+
+* Measure the cost of preparing the visible Home movie and TV lists using the signed renderer and private synthetic snapshots. Count the number of identity rows processed, isolate the cost from actual provider calls, and compare with a single-render reuse option only if repeated work is demonstrated.
+* The only Home candidate allowed in this experiment is the in-memory preparation of visible cards in Command Center plugin.py. Do not modify the Resume Hub engine, saved records, routing, first-viewport conditions, labels, layouts, provider rules, playback, signing, Cast or Cobra. Keep untouched paths identical. Verify complete returned card fields, offsets, order, selections and paths with the 523 renderer, including conflicting aliases, legacy records, watched replays, hidden keys, missing values and changes between renders. No experimental code is copied into the app.
+* Profile the cost of verifying the three selected Search variants on a fresh scan and a repeated inventory request. Use publisher sources from the previous pinned fixture check without running provider code. Check the combined source selection against the APK without signing.
+* Use existing Fold logs if connected to distinguish queue wait, script startup and actual rendering. Host timing does not establish the cause of the measured Fold wait.
