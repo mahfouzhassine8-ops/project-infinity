@@ -1,0 +1,141 @@
+--- a/xbmc/platform/android/activity/InfinityProtectedWrites.h
++++ b/xbmc/platform/android/activity/InfinityProtectedWrites.h
+@@ -6,6 +6,7 @@
+ #include <signal.h>
+ #include <dirent.h>
+ #include <sstream>
++#include <string_view>
+ #include <sys/sysmacros.h>
+
+ // Enforcement and durability for the existing native-owned persistence ledger.
+@@ -515,6 +516,38 @@
+   errno = saved;
+   return "flock:" + std::to_string(fd) + (known ? ":" + LockObject(st) : "");
+ }
++// A successful fstat is always preferred. Android can deny getattr for
++// unrelated handles. Use only a complete, positive inode from the kernel's
++// fdinfo header. A missing field or truncated read supplies no evidence.
++static inline uint64_t FlockInfoInode(const char* data, size_t size)
++{
++  const std::string_view header(data, size);
++  constexpr std::string_view tag = "\nino:\t";
++  const auto pos = header.find(tag);
++  if (pos == std::string_view::npos) return 0;
++  uint64_t inode = 0;
++  for (size_t i = pos + tag.size(); i < size; ++i)
++  {
++    if (data[i] == '\n') return inode;
++    if (data[i] < '0' || data[i] > '9') return 0;
++    const unsigned digit = data[i] - '0';
++    if (inode > (UINT64_MAX - digit) / 10) return 0;
++    inode = inode * 10 + digit;
++  }
++  return 0;
++}
++
++static inline uint64_t FlockInfoInode(int fd)
++{
++  const auto path = "/proc/self/fdinfo/" + std::to_string(fd);
++  const int info = ::open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
++  if (info < 0) return 0;
++  char header[256];
++  const auto size = ::read(info, header, sizeof(header));
++  if (::close(info) != 0 || size <= 0) return 0;
++  return FlockInfoInode(header, static_cast<size_t>(size));
++}
++
+ static inline std::string ClosingFlock(int fd)
+ {
+   if (fd < 0) return {};
+@@ -541,6 +574,17 @@
+   const bool same = ::fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_nlink == 1 &&
+       key == "flock:" + std::to_string(fd) + ":" + LockObject(st) &&
+       VerifiedDescriptorName(fd, st, path);
++  if (same && st.st_ino != 0 && FlockInfoInode(fd) == st.st_ino)
++  {
++    // Bind to this raw close lease only. A failed close drops the lease.
++    auto& s = Get();
++    InfinityPersistenceWaitTrace::Guard lock(s.mutex, InfinityPersistenceWaitTrace::Site::ProtectedWrite, __LINE__);
++    auto& ops = s.protection.operations;
++    auto op = ops.find(protectedWriteToken);
++    if (op != ops.end() && op->second.descriptor == fd &&
++        op->second.writer == CurrentWriteOwner())
++      op->second.flockInodeVerified = true;
++  }
+   errno = saved;
+   return same ? key : std::string{};
+ }
+@@ -558,13 +602,25 @@
+       op->second.descriptor != fd || op->second.writer != item->second.writer ||
+       op->second.paths.empty() || item->second.operation != "file_lock_transaction") return;
+   const int saved = errno;
+-  const bool gone = ::fcntl(fd, F_GETFD) == -1 && errno == EBADF;
+-  errno = saved;
+-  if (!gone) return; // Includes closefd=False and ambiguous descriptor reuse.
+   const auto separator = key.find(':', 6);
+   if (separator == std::string::npos) return;
+   const auto id = key.substr(separator + 1);
++  const int flags = ::fcntl(fd, F_GETFD);
++  bool gone = flags == -1 && errno == EBADF;
++  if (flags >= 0)
++  {
++    // A different object may already occupy the slot after native close.
++    // This proves displacement only. Retirement and the final live-handle
++    // census are still required before discharging the original transaction.
++    struct stat replacement{};
++    gone = ::fstat(fd, &replacement) == 0 && LockObject(replacement) != id;
++  }
++  errno = saved;
++  if (!gone) return; // Includes closefd=False, same-inode reuse and unknown identity.
+   const auto closed = "flock:closed:" + std::to_string(item->second.writer) + ":" + id;
++  const auto prior = p.transactions.find(closed);
++  item->second.flockInodeVerified = op->second.flockInodeVerified &&
++      (prior == p.transactions.end() || prior->second.flockInodeVerified);
+   p.transactions[closed] = std::move(item->second);
+   p.transactions.erase(item);
+ }
+@@ -714,6 +770,7 @@
+   DIR* directory = ::opendir("/proc/self/fd");
+   if (!directory) return;
+   std::set<std::string> live;
++  std::set<uint64_t> restricted;
+   bool complete = false;
+   for (size_t n = 0; n < 8192; ++n)
+   {
+@@ -724,8 +781,16 @@
+     char* end = nullptr;
+     const long fd = std::strtol(ent->d_name, &end, 10);
+     struct stat st{};
+-    if (errno || !end || *end || fd < 0 || fd > INT_MAX ||
+-        ::fstat(static_cast<int>(fd), &st) != 0) break;
++    if (errno || !end || *end || fd < 0 || fd > INT_MAX) break;
++    if (::fstat(static_cast<int>(fd), &st) != 0)
++    {
++      if (errno != EACCES && errno != EPERM) break;
++      const uint64_t inode = FlockInfoInode(static_cast<int>(fd));
++      if (!inode) break;
++      // No device ID here. Any equal inode, even on another mount, blocks.
++      restricted.insert(inode);
++      continue;
++    }
+     if (S_ISREG(st.st_mode)) live.insert(LockObject(st));
+   }
+   if (::closedir(directory) != 0 || !complete) return;
+@@ -738,6 +803,7 @@
+         !s.writers.count(r.writer) && r.paths.size() == 1 &&
+         ::lstat(r.paths.front().c_str(), &named) == 0 && S_ISREG(named.st_mode) &&
+         named.st_nlink == 1 && !live.count(LockObject(named)) &&
++        (restricted.empty() || (r.flockInodeVerified && !restricted.count(named.st_ino))) &&
+         it->first == "flock:retired:" + std::to_string(r.writer) + ":" + LockObject(named))
+       it = p.transactions.erase(it);
+     else
+--- a/xbmc/platform/android/activity/InfinityScriptPersistence.h
++++ b/xbmc/platform/android/activity/InfinityScriptPersistence.h
+@@ -71,6 +71,7 @@
+   int descriptor{-1};
+   NamespaceEffect namespaceEffect{NamespaceEffect::MAY_MUTATE};
+   std::vector<std::string> actualPaths{};
++  bool flockInodeVerified{false}; // fdinfo and fstat agreed before the verified raw close.
+ };
+ struct WriteProtection
+ {

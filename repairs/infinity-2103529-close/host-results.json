@@ -1,0 +1,50 @@
+{
+  "android_candidate_run": false,
+  "apk_created": false,
+  "candidate": [
+    "control ready=1 denied=0 record=none",
+    "reuse ready=1 denied=0 record=none",
+    "reuse-dup ready=0 denied=0 record=retired",
+    "reuse-same ready=0 denied=0 record=ordinary",
+    "borrowed ready=0 denied=0 record=ordinary",
+    "unconfirmed ready=0 denied=0 record=ordinary",
+    "denied ready=1 denied=1 record=none",
+    "denied-dup ready=0 denied=1 record=retired",
+    "missing-pre ready=0 denied=1 record=retired",
+    "missing-final ready=0 denied=1 record=retired",
+    "other-error ready=0 denied=1 record=retired",
+    "denied-perm ready=1 denied=1 record=none",
+    "parser checks passed"
+  ],
+  "changed_sources": [
+    "xbmc/interfaces/python/LanguageHook.h",
+    "xbmc/interfaces/python/PythonInvoker.cpp",
+    "xbmc/interfaces/python/XBPython.cpp",
+    "xbmc/platform/android/activity/InfinityProtectedWrites.h",
+    "xbmc/platform/android/activity/InfinityScriptPersistence.h"
+  ],
+  "embedded": [
+    "early module_id=-1 stop=1 blocked=0 ready=1",
+    "late module_id=-1 stop=1 blocked=0 ready=1",
+    "direct module_id=22 stop=1 blocked=0 ready=1",
+    "duplicate module_id=-1 stop=1 blocked=1 ready=0",
+    "buffer module_id=-1 stop=1 blocked=1 ready=0",
+    "sqlite module_id=-1 stop=1 blocked=3"
+  ],
+  "physical_acceptance": false,
+  "prior": [
+    "control ready=1 denied=0 record=none",
+    "reuse ready=0 denied=0 record=ordinary",
+    "reuse-dup ready=0 denied=0 record=ordinary",
+    "reuse-same ready=0 denied=0 record=ordinary",
+    "borrowed ready=0 denied=0 record=ordinary",
+    "unconfirmed ready=0 denied=0 record=ordinary",
+    "denied ready=0 denied=1 record=retired",
+    "denied-dup ready=0 denied=1 record=retired",
+    "missing-pre ready=0 denied=1 record=retired",
+    "missing-final ready=0 denied=1 record=retired",
+    "other-error ready=0 denied=1 record=retired",
+    "denied-perm ready=0 denied=1 record=retired"
+  ],
+  "unchanged_sources": 9414
+}
