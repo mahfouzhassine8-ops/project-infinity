@@ -1,0 +1,66 @@
+--- a/infinity_search.py
++++ b/infinity_search.py
+@@ -115,7 +115,7 @@
+     return owner
+
+
+-def _leased_directory(path,home,progress=None):
++def _leased_directory(path,home,progress=None,*,setup_only=False):
+     """Keep the original native lease and the actual RPC worker's capacity.
+
+     A failing consumer callback must not release capacity while native work
+@@ -135,7 +135,8 @@
+         def request():
+             try:
+                 try:output.append(rpc('Files.GetDirectory',dict(directory=path+'|infinity_search='+token,media='video',
+-                                    properties=PROPERTIES,limits={'start':0,'end':MAX_RESULTS})))
++                                    properties=[] if setup_only else PROPERTIES,
++                                    limits={'start':0,'end':1 if setup_only else MAX_RESULTS})))
+                 except (ValueError,RuntimeError):output.append({'error':{'message':'provider_failed'}})
+             finally:
+                 # The worker owns capacity even if its submitting interpreter's
+@@ -331,10 +332,44 @@
+         pass  # Diagnostic failure never changes source, cancellation or publication.
+
+
++def _prepare_search_menu(provider,query,path,home,progress):
++    """Let the verified provider initialize its own category before its first term."""
++    media=provider['media']
++    action={'movie':'movieSearch','tv':'tvSearch'}[media]
++    if (provider['family']!='indexers-action-search-v1' or
++            provider['contract']['params']!={'action':action+'term'}):
++        return 'unavailable'
++    profile=xbmcvfs.translatePath('special://profile')
++    key='Infinity.Search.Prepared.'+provider['id']+'.'+media
++    stamp=hashlib.sha256(json.dumps([profile,provider['root'],provider['contract']['pins']],
++                                   sort_keys=True).encode()).hexdigest()
++    if home.getProperty(key)==stamp:
++        return 'completed'
++    if progress.iscanceled() or xbmc.Monitor().abortRequested():
++        return 'cancelled'
++    # The first menu item is New Search. Never publish or cache the menu.
++    menu='plugin://'+provider['id']+'/?'+urlencode({'action':action})
++    status,answer=_leased_directory(menu,home,progress,setup_only=True)
++    if progress.iscanceled() or xbmc.Monitor().abortRequested():
++        return 'cancelled'
++    if status!='completed':
++        return status or 'unavailable'
++    if 'error' in answer or not answer.get('result',{}).get('files'):
++        return 'unavailable'
++    if xbmcvfs.translatePath('special://profile')!=profile or route(provider,query)!=path:
++        return 'state_changed'
++    home.setProperty(key,stamp)
++    return 'completed'
++
++
+ def _provider_result(provider,query,home,cancel,progress=None):
+     try:
+         if cancel.iscanceled():return provider,'cancelled',{},''
+         path=route(provider,query)
++        if provider['contract'].get('prepare_search_menu') is True:
++            status=_prepare_search_menu(provider,query,path,home,_VisibleCancellation(cancel,progress))
++            if status!='completed':
++                return provider,status,{},''
+         before_response={};before_cache={}
+         response_signature=_query_signature(provider,path,home,response=True,components=before_response)
+         signature=_query_signature(provider,path,home,components=before_cache)
