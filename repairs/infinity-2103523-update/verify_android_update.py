@@ -47,8 +47,11 @@ def seed(baseline):
     adb('shell', 'input', 'keyevent', '82')
     adb('shell', 'appops', 'set', PACKAGE, 'MANAGE_EXTERNAL_STORAGE', 'allow')
     observe('shell', 'pm', 'grant', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
-    adb('root')
+    # adbd may tear down its transport before the root command returns.
+    # Reconnect and require the actual identity on the emulator.
+    observe('root')
     adb('wait-for-device')
+    startup.until(lambda: observe('shell', 'id', '-u') == '0', 'rooted emulator transport', 20)
     require(adb('shell', 'id', '-u').strip() == '0' and adb('shell', 'getenforce').strip() == 'Enforcing',
             'Emulator fixture requires enforcing SELinux')
     adb('shell', 'mkdir', '-p', PROFILE)

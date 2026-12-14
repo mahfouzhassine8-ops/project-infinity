@@ -9,14 +9,14 @@ import zlib
 from verify_android_update import (OUTPUT, PACKAGE, PROCESS, PROFILE, adb, observe, release, startup,
                                    require, check_context, candidate)
 
-# Four seconds of synthesized silence with FLAC title metadata. No personal media.
-SAMPLE = 'eJxN0V1IU3EcxvF/7rjmy7KpramVJ8vmspbT5oKcYKkQLmgZVATRtI1O6YR5Ti+SZVTUhRVkF71eVDfe2EVEd4O6iAhi9EIXsYhCL0SKDEJGEOv3vaqLA5/zwvnzPE8iEtuulKrTxrQxpUqUctpm1bxSv1VhNq2/v/LNujnzqL1+t5q6oNRgqXwaiR1PtAb8IX+gqUWT+xq5TMMciId3JBNG0jBP6b39saTebZw0rVTcIa9jA33WYDjaUY5TpjFs/vs22lEpT+PJ/qHD8VT4/5/nc0GHssnLo51wEYfZ22CBU/j4CbQVCz+/hlqt8MB9WOgRhj5Cu0t4PgoXu4U/fNCxVVh0FRa1cf4CLA4K356BJc3CtB2WeoVbjkGnLtxTAZf4hF/uwDK/cHwaLh0WTr2BLlP4fBKWjwotHVaMCKv2wcoh4d0gXHZEOL8TumPCzhdweULYkIaeHmGmGlZFhA/6YHWX0D0Ha7YJR67DFXuF+TxcuUs4cQmu2i/0lsHag8KeE1CfJrwBV89QiQvWfSf8Lbhmjkq+wrV5wo/D+hyV/ILrfhL+NPQuUIkGG7KM9RD6PjFhFq7/wFi9sPEdEzbCDS8ZqxtufMaE7dD/irGewk0ZJszApgnC/4GBG1RyETbfI7wTttymEgtuvkZ4DwxeppJDsPUc4WfzOcsRKjhLP6PZv+4jAN0='
+# Tagged stereo silence for this disposable library only.
+SAMPLE = 'eJzt1PtTVGUcx/FDQAjJxZUAAXHlooFx2SBAZbFdXIR2EVguAiK24K5sLLu4LihlFqlZKYppqczgjNcyMxlhNJlkVLxmZjLlMMlkZWZmF2WU2VEn2k8fZ/JfaOZ5z5w55/V9nnnOL2eOSWfIkiQpUibJXDc/SQrwOam+LY0amxQZpN/w/iS3/g7vxCWFfeWvekhS62jXHp2hyZSqSEhLUCQle7oc5rocZofFqMy1msxWs6NZXlRjsMqzzUsdjXYjjjXYHebFjv/WC1XBmFqqG+sfH8pVmPi6lor1qizt7JI8tUavVAS6BkZrjW2B0a58/OUtklwSiUQikUgkEolEIpFIJBKJRCKRSCQSiUQikUj0/2/EWR4i1fE54F3IzUKtHoGeMFK9Rsi9mooNgDyWUBcKIc8GqiIaerKZqumFvJZTd89Do4qoKVMh72Lqcx3kM49adRl6qoKS7YRG51PDP0G+OZRhM+Snosp8If9s6uJSKCCMWvg7NCacur0Vkj1NnXOHxsqoqiYo0IvqSYMebZTi1VCQNxU4AAX7USv2QyFRVOV8aFw0dT4OCo2nhjqhsDjKeAoKn0G1rITGp1NBd6AIBZVYB01IpT6LgORrqL+zoYlrKXMyFLmKKtgLRb1JnRmEojdTUR1QTBvV/Ss0aSvVaocmb6NCvaBnuqhT96DYbkr/BhR3lKoLhab0UA9t0LMHqJAEKP4jav1cKGE7deg4lLiHmtgNJT2g3pFDiodURAn03D1q8kUoeYjq7IFSblDFD6Dnf6D61kGpN6n7gVDan1S9AUrvow5uhKaepGJ+gaZdoMKXQdO/oNZ4QxlXKVsOpBygnEoo8xJ1/ENoxmWqtB964RPqu2pItY/KC4bUOyhHK5S1m7rmhGZ2Ul5HIM1hqu1LKLuX2lsKzTpCZUZBOZuoHy9BuRuppl3Qi+1Ufiak7aAGtJDubSrDB8pbT+17HZr9FvXedSi/hfJsgwoGqf0eUOEVatoiSN9Pud+Cir6lNm2Dio9RDVehkjPUjY+h0q+o75OgOeeoXA1U9jP1wWGo/BrldgKq+I1KL4Pm/kEdiIcqnZTWAs0boQbHQVXD1PUV0Pw7lH0YeklHpXwKGbTUzitQtZpqV0E1Gso3BVpQQN1shIxzqOX//pNNVdSsdmhhOfX1X1Ctg/IfD5kXU1tqoZdfobYPQXWvUamrIUst1X8aqrdRmi7IaqKWxUI2A3WrEmrIoLLOQoumU98cHXE2h9j9Ex99WzFd/wBX1BLN'
 TITLE = 'Infinity Scan Fixture'
 PRIVATE = '/data/user/0/' + PACKAGE + '/files/infinity-checkpoint-close.json'
 RESULT = OUTPUT / 'MUSIC-EXIT.json'
 
 
-def scan():
+def scan(uid, report):
     rpc, until = startup.rpc, startup.until
     adb('forward', 'tcp:19090', 'tcp:9090')
     until(lambda: rpc('JSONRPC.Ping') == 'pong', 'Kodi readiness', 90)
@@ -27,7 +27,9 @@ def scan():
         return {k.lower(): v for k, v in flags.items()}.get(key.lower()) is False
 
     def visible():
-        result = rpc('AudioLibrary.GetSongs', {'properties': ['title', 'file']})
+        result = rpc('AudioLibrary.GetSongs', {'properties': ['title', 'file'], 'includesingles': True})
+        report['scan_rows'] = len(result.get('songs', []))
+        report['fixture_title'] = any(s.get('title') == TITLE for s in result.get('songs', []))
         return any(s.get('title') == TITLE and s.get('file', '').endswith('/scan523/fixture.flac')
                    for s in result.get('songs', []))
 
@@ -38,9 +40,24 @@ def scan():
     track.write_bytes(zlib.decompress(base64.b64decode(SAMPLE)))
     adb('shell', 'mkdir', '-p', directory)
     adb('push', track, directory + 'fixture.flac')
+    # Match the owner and SELinux labels used to stage the disposable profile.
+    backing = '/data/media/0/Android/data/' + PACKAGE + '/files/scan523'
+    adb('shell', 'chown', '-R', f'{uid}:{uid}', backing)
+    adb('shell', 'restorecon', '-RF', backing)
+    require(observe('shell', 'sha256sum', directory + 'fixture.flac').split()[0] ==
+            release.sha(track), 'Fixture missing')
+    report['fixture_bytes'] = track.stat().st_size
+    release.save(RESULT, report)
     require(rpc('AudioLibrary.Scan', {'directory': directory, 'showdialogs': False}) == 'OK',
             'Music scan not accepted')
-    until(lambda: visible() and idle(), 'new scanned song and finished scan', 90)
+    try:
+        until(lambda: visible() and idle(), 'new scanned song and finished scan', 90)
+    finally:
+        report['idle_after_scan'] = idle()
+        log = observe('shell', 'cat', PROFILE + '/temp/kodi.log')
+        report['scanner_events'] = [line[-210:] for line in log.splitlines()
+                                    if re.search(r'scan523|MusicInfoScanner|music scan|scanning for music', line, re.I)][-12:]
+        release.save(RESULT, report)
 
 
 def durable_song():
@@ -66,7 +83,7 @@ def run():
     before, marker = candidate(request, report)
     pid = report['boot']['engine_pid']
     release.save(RESULT, report)
-    scan()
+    scan(before['uid'], report)
     require(observe('shell', 'pidof', PROCESS) == str(pid), 'Scan lost engine')
     report['scan_completed_with_new_song'] = True
     release.save(RESULT, report)
