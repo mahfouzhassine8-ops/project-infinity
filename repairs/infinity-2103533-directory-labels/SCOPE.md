@@ -1,0 +1,5 @@
+# 533 inner section names
+
+The owner and the Fold capture show TV SHOWS above a folder row still named Umbrella. Keep the 533 section header, light theme, player, transitions and controls. Use the current section name for the inner directory caption in all six list projections, the matching breadcrumb and the Cinema title at the four exact Home discovery and Trakt entry routes. Preserve provider identities in addon choices, search, playback and every unrelated directory. No provider or saved-state edits.
+
+Selected checks before packaging cover display labels for the four actual Home entry paths, all six label consumers, Cinema and breadcrumbs, fallback behavior for other providers, unrelated Umbrella actions, child lists and Command Center. Check exact signed 533 skin and protected metadata, original ownership, signing identity, install-over and recovery. On Fold verify the top heading and inner row after the update. Do not test shutdown or start playback. Exit normally before the update.
