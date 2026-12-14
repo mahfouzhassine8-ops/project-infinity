@@ -1,0 +1,57 @@
+--- a/xbmc/platform/android/activity/InfinityScriptPersistence.h
++++ b/xbmc/platform/android/activity/InfinityScriptPersistence.h
+@@ -312,6 +312,22 @@
+     return;
+   }
+   s.retiredInvokers.insert(id);
++  // OnExecutionDone consumes the interpreter receipt. Mark only this owner's
++  // verified closes here while we hold that proof. They remain blockers until
++  // final admission and an independent census of live handles.
++  auto& tx = s.protection.transactions;
++  for (auto it = tx.begin(); it != tx.end();)
++  {
++    if (it->second.writer != id || it->second.operation != "file_lock_transaction" ||
++        it->first.compare(0, 13, "flock:closed:") != 0)
++    {
++      ++it;
++      continue;
++    }
++    const auto retiredKey = "flock:retired:" + it->first.substr(13);
++    tx[retiredKey] = std::move(it->second);
++    it = tx.erase(it);
++  }
+   ++s.retired;s.writers.erase(found);
+ }
+ // Completion is per invocation. Another active invocation of the same script,
+--- a/xbmc/platform/android/activity/InfinityProtectedWrites.h
++++ b/xbmc/platform/android/activity/InfinityProtectedWrites.h
+@@ -709,8 +709,8 @@
+   auto& p = s.protection;
+   if (p.phase != 2 || !p.operations.empty() || !p.childOperations.empty()) return;
+   auto first = p.transactions.begin();
+-  while (first != p.transactions.end() && first->first.compare("flock:closed:") < 0) ++first;
+-  if (first == p.transactions.end() || first->first.compare(0, 13, "flock:closed:")) return;
++  while (first != p.transactions.end() && first->first.compare("flock:retired:") < 0) ++first;
++  if (first == p.transactions.end() || first->first.compare(0, 14, "flock:retired:")) return;
+   DIR* directory = ::opendir("/proc/self/fd");
+   if (!directory) return;
+   std::set<std::string> live;
+@@ -730,15 +730,15 @@
+   }
+   if (::closedir(directory) != 0 || !complete) return;
+   for (auto it = first; it != p.transactions.end() &&
+-       it->first.compare(0, 13, "flock:closed:") == 0;)
++       it->first.compare(0, 14, "flock:retired:") == 0;)
+   {
+     const auto& r = it->second;
+     struct stat named{};
+-    if (r.operation == "file_lock_transaction" && s.retiredInvokers.count(r.writer) &&
++    if (r.operation == "file_lock_transaction" && r.writer >= 0 &&
+         !s.writers.count(r.writer) && r.paths.size() == 1 &&
+         ::lstat(r.paths.front().c_str(), &named) == 0 && S_ISREG(named.st_mode) &&
+         named.st_nlink == 1 && !live.count(LockObject(named)) &&
+-        it->first == "flock:closed:" + std::to_string(r.writer) + ":" + LockObject(named))
++        it->first == "flock:retired:" + std::to_string(r.writer) + ":" + LockObject(named))
+       it = p.transactions.erase(it);
+     else
+       ++it;

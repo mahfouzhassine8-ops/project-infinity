@@ -1,0 +1,41 @@
+{
+  "engine": {
+    "digest": "sha256:6dc0a8c2d1f4f5bbff2356887ff12019b2dda47d58331ffd7db75c5e20ef2c9d",
+    "id": 16715256220,
+    "name": "Infinity527-Retirement-ARM64-49204136988-NO-INSTALLER",
+    "run": 49204136988,
+    "size_in_bytes": 202971613,
+    "source": "9d1a5f35ae84ae8758c17f8a750f67cd7829338c",
+    "workflow_id": 452942305
+  },
+  "foundation": "239b25cf61df3c17f93184baae68cafd69dcb5836769a2d81ac93670f8b727be",
+  "inputs": {
+    ".github/workflows/infinity-combined-release.yml": "39bc92e2502ca85218213b7dd11f2652fa1bcb04cc2e6f812485931280306866",
+    "repairs/dual-experience-isolation-2103420/signer_policy.py": "ee7e23d29858cc40d2a8e15e3b77f2d2299609b0eb2c7bde3b26647a549442bb",
+    "repairs/infinity-2103518-empty-shell-20261119/mutex_qa_release.py": "5802c56bded371e3523d1de4ca6ae15f969af088afe32feb29b0c6237efbbca0",
+    "repairs/infinity-2103525-locks/QA-REQUEST.json": "78bb28644d31444b6ca38918372d7c71036a4de36855735f9677c502c14836d7",
+    "repairs/infinity-2103527-retirement/ARM64-REQUEST.json": "4a882117decc16eded383995c2eb2f5fa03c3a183a3d83415a6aea7d3bcae139",
+    "repairs/infinity-2103527-retirement/SCOPE.md": "4994de393d083c0b3124ff3c640059a50d5ce95c10a15d7321077176a078a003",
+    "repairs/infinity-2103527-retirement/baseline.json": "8d9ffcd08652ba7c56d702ec7d3a0e91f12fd13b15e3a2c47fef46561e7614dd",
+    "repairs/infinity-2103527-retirement/host-results.json": "f7d43cf78ab0ee0d89411743ff58f33731ea989f30e838f0eb810527018af1ed",
+    "repairs/infinity-2103527-retirement/inputs.json": "f1ae348f1a3a33995e7004c868705204d084cea1d375dd7c6ddd9e7af6b56444",
+    "repairs/infinity-2103527-retirement/linked-stage.json": "b9bb65f642028b11f049902e0c4bcf40e4599c110eca3b5750502d2d8d64cbc7",
+    "repairs/infinity-2103527-retirement/native.patch": "600340ac220741fba7892ca630ac7ae2e7385f54eed26b6d5f98787908856fef",
+    "repairs/infinity-2103527-retirement/package_qa.py": "1abfe3b6ddaf15c266d74595562eb0bd7bec35a6c2d324499c00c762dabfe511",
+    "repairs/infinity-2103527-retirement/retained-python.json": "559ca74272a8fa33e5983340210913c4c1de6948813de7998d2416934927d422"
+  },
+  "owner_acceptance": false,
+  "owners": {
+    "digest": "sha256:21231a99e1d8c0a9fcedb6b9512303cb2f31fc77bb38b8c60ef282137da7faca",
+    "id": 16712302254,
+    "name": "Infinity525-Locks-Prepared-49200614131",
+    "run": 49200614131,
+    "size_in_bytes": 1320626905,
+    "source": "8a2215745f13b3f55f995e05e27d77bd764bf727",
+    "workflow_id": 397702717
+  },
+  "versions": [
+    2103529,
+    2103530
+  ]
+}
