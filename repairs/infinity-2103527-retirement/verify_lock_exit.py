@@ -36,6 +36,8 @@ def exercise(pid, report):
     finally:
         log = observe('logcat', '-d', '-v', 'raw', '--pid=' + str(pid), '-s', 'Kodi:I')
         report['fd_checks'] = re.findall(r'LOCK527_FSTAT (\d+) (\d+) (\d+)', log)
+        report['after_close'] = re.findall(r'LOCK529_CLOSE (\d+) (gone|occupied|unknown)', log)
+        report['denied_classes'] = re.findall(r'LOCK529_DENIED (\d+) ([a-z]+) ([a-z_]+)', log)
         report['marker'] = re.findall(r'LOCK527_TEST_DONE (\d+) ([01])', log)
         if not report['marker']:
             kodi = observe('shell', 'cat', PROFILE + '/temp/kodi.log')
@@ -50,6 +52,22 @@ def exercise(pid, report):
             'Script did not complete the requested case')
     require(observe('shell', 'pidof', PROCESS) == str(pid), 'Lost engine during script')
     require(adb('shell', 'cat', DIRECTORY + '/embedded-settings.lock') == 'x' * 19, 'Buffer loss')
+
+
+def sample_emulator_handles(pid, report, stage):
+    # Independent point-in-time observation by adbd on the disposable
+    # emulator. Filter on device and bound the output. This sample is
+    # never authority to grant a checkpoint.
+    if observe('shell', 'pidof', PROCESS) != str(pid):
+        return
+    query = ("set -o pipefail; ls -l /proc/%d/fd 2>/dev/null | "
+             "awk '/ -> / {n++} /script[.]infinityqa[.]locks\\/embedded-(settings|service)[.]lock/ {m++} "
+             "END{print n+0,m+0}'") % int(pid)
+    pair = observe('shell', query).strip()
+    sample = dict(stage=stage)
+    if re.fullmatch(r'[0-9]+ [0-9]+', pair):
+        sample['visible'], sample['fixture_handles'] = map(int, pair.split())
+    report.setdefault('external_samples', []).append(sample)
 
 
 def run():
@@ -74,7 +92,11 @@ def run():
         '-a', PACKAGE + '.action.CLOSE_KODI')
     end = time.monotonic() + 45
     record = {}
+    next_sample = time.monotonic() + 2
     while time.monotonic() < end:
+        if time.monotonic() >= next_sample:
+            sample_emulator_handles(pid, report, 'requested')
+            next_sample = time.monotonic() + 8
         try:
             record = json.loads(observe('shell', 'cat', PRIVATE))
         except ValueError:
@@ -82,6 +104,8 @@ def run():
         if record.get('pid') == pid and record.get('phase') in ('COMPLETE', 'CHECKPOINT_FAILED'):
             break
         time.sleep(.35)
+    if record.get('pid') == pid and record.get('phase') == 'CHECKPOINT_FAILED':
+        sample_emulator_handles(pid, report, 'failed')
     native = record.get('native_receipt') or record.get('last_native_status') or {}
     report['exit'] = {k: record.get(k) for k in (
         'phase', 'pid', 'error', 'total_duration_ms', 'checkpoint_saved', 'authorization_consumed',

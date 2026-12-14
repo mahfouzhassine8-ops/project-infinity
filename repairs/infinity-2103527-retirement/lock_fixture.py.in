@@ -2,6 +2,10 @@ import contextlib
 import os
 import fcntl
 import xbmc
+import errno
+import re
+
+samples = []
 
 base = @PATH@
 duplicate = @DUPLICATE@
@@ -19,7 +23,16 @@ def locked(path, nb=False):
         fcntl.flock(stream.fileno(), fcntl.LOCK_EX | (fcntl.LOCK_NB if nb else 0))
         yield stream
     finally:
+        number = stream.fileno()
         stream.close()
+        # The check is sampled after native close bookkeeping. A reused
+        # number here does not establish when that reuse occurred.
+        try:
+            os.fstat(number)
+            outcome = 'occupied'
+        except OSError as e:
+            outcome = 'gone' if e.errno == errno.EBADF else 'unknown'
+        samples.append((number, outcome))
 
 
 # Same open/flock/close pattern as the Fold. Prevent reuse of all 19 numbers.
@@ -45,7 +58,37 @@ xbmc.log('LOCK527_TEST_DONE ' + str(len(used)) + ' ' + str(int(duplicate)), xbmc
 
 # Synthetic emulator only. Probe whether fstat on the live descriptor set
 # would be denied. Retain only counts, not descriptors or paths.
-import errno
+for fd, outcome in samples:
+    xbmc.log('LOCK529_CLOSE %d %s' % (fd, outcome), xbmc.LOGINFO)
+
+def handle_class(fd):
+    try:
+        link = os.readlink('/proc/self/fd/' + str(fd))
+    except OSError:
+        return 'unreadable'
+    for prefix, label in (('socket:[', 'socket'), ('pipe:[', 'pipe'),
+                          ('anon_inode:', 'anon'), ('/dev/', 'device'),
+                          ('/memfd:', 'memory'), ('/', 'absolute')):
+        if link.startswith(prefix):
+            return label
+    return 'other'
+
+def fd_identity(fd):
+    # Sample this app's own kernel metadata only. Never log its contents.
+    try:
+        probe = os.open('/proc/self/fdinfo/' + str(fd), os.O_RDONLY)
+        try:
+            header = os.read(probe, 512)
+        finally:
+            os.close(probe)
+        match = re.search(rb'(?m)^ino:\s*([0-9]+)$', header)
+        if not match:
+            return 'no_ino'
+        return 'overlap' if int(match[1]) in lock_inodes else 'different'
+    except OSError:
+        return 'unavailable'
+
+lock_inodes = {os.stat(service).st_ino, os.stat(settings).st_ino}
 denied = other = total = 0
 with os.scandir('/proc/self/fd') as entries:
     for entry in entries:
@@ -55,6 +98,10 @@ with os.scandir('/proc/self/fd') as entries:
         except OSError as e:
             if e.errno in (errno.EACCES, errno.EPERM):
                 denied += 1
+                if denied <= 16:
+                    fd = int(entry.name)
+                    xbmc.log('LOCK529_DENIED %d %s %s' %
+                             (fd, handle_class(fd), fd_identity(fd)), xbmc.LOGINFO)
             elif e.errno != errno.EBADF:
                 other += 1
 xbmc.log('LOCK527_FSTAT %d %d %d' % (total, denied, other), xbmc.LOGINFO)
