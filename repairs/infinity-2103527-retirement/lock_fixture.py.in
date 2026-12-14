@@ -1,0 +1,44 @@
+import contextlib
+import os
+import fcntl
+import xbmc
+
+base = @PATH@
+duplicate = @DUPLICATE@
+# adb push may omit empty fixture directories. Create this add-on's own
+# profile from inside the emulator, as a regular service would.
+os.makedirs(base, exist_ok=True)
+service = base + '/embedded-service.lock'
+settings = base + '/embedded-settings.lock'
+
+
+@contextlib.contextmanager
+def locked(path, nb=False):
+    stream = open(path, 'a+b')
+    try:
+        fcntl.flock(stream.fileno(), fcntl.LOCK_EX | (fcntl.LOCK_NB if nb else 0))
+        yield stream
+    finally:
+        stream.close()
+
+
+# Same open/flock/close pattern as the Fold. Prevent reuse of all 19 numbers.
+holders = []
+used = set()
+try:
+    with locked(service, True) as outer:
+        used.add(outer.fileno())
+        for i in range(19):
+            with locked(settings) as inner:
+                used.add(inner.fileno())
+                inner.write(b'x')
+                if duplicate and i == 18:
+                    # Deliberately retained in the isolated emulator process.
+                    held = os.dup(inner.fileno())
+            holders.append(open(os.devnull, 'rb'))
+finally:
+    for h in holders:
+        h.close()
+if len(used) < 2 or (duplicate and not os.fstat(held).st_ino):
+    raise RuntimeError('Invalid test descriptors')
+xbmc.log('LOCK527_TEST_DONE ' + str(len(used)) + ' ' + str(int(duplicate)), xbmc.LOGINFO)

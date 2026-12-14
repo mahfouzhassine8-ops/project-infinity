@@ -1,0 +1,29 @@
+{
+  "Fold": "PENDING_OWNER",
+  "accepted_pointer_updated": false,
+  "baseline_apk_sha256": "239b25cf61df3c17f93184baae68cafd69dcb5836769a2d81ac93670f8b727be",
+  "certificate_sha256": "d7adeb68e9341596a02bd3262b737a0f45fc6e771ed7e60285437e833b58c6d7",
+  "changes": {
+    "AndroidManifest.xml": {
+      "after": "d873e3578c42b97725966e089ba374edfd621869363f6551d1e00772fbfb008b",
+      "before": "b7bd21c37a1ea555abd76cce01db8e10a30f82bb0684a83c9478638b1b657109"
+    },
+    "assets/experience-component-updates.properties": {
+      "after": "f5d9b4d559f5a1e9aeb1e5bfffcd4404a75411490b951a729da3586629872012",
+      "before": "69b618a4bee0dab8276490e36cd372ca2730c5fe95d9257d9348619cb6eb4c48"
+    },
+    "lib/arm64-v8a/libkodi.so": {
+      "after": "5ecb5d6be711d4a3f42a1ab9ad20c2dc1237ccd221c64539e222652f312ed57f",
+      "before": "5bffdbfecf5f3e001f6bfd5faed14144c1a49e59a6af6734e573f9316499f979"
+    }
+  },
+  "kind": "QA",
+  "result": "PASS_EXACT_527_DELTA",
+  "signed_apk_sha256": "570efa4143e797bca9395c1f5e3c8122a0e01f933a4c219afc8e0b18eee509c2",
+  "signed_source": "169d3029e73117040bb244ee79786ce183e57c62",
+  "signing": true,
+  "source": "4f0182651b70dd17524198e0d1ae114d5439d17f",
+  "unchanged": 7774,
+  "unsigned_sha256": "f054ca68333474608a7c0201e44abf7ca6084d8056e3aacc94c23eb08074b9b7",
+  "versionCode": 2103529
+}
