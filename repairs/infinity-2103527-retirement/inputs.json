@@ -1,0 +1,38 @@
+{
+  "baseline": {
+    "APK_sha256": "239b25cf61df3c17f93184baae68cafd69dcb5836769a2d81ac93670f8b727be",
+    "digest": "sha256:a36a164616243358f2570bf62a1be6343b6adfbd39524b69d980cd4e6612efe6",
+    "id": 16711609812,
+    "name": "Infinity525-Locks-OriginalSigned-49201221772-QA",
+    "run": 49201221772,
+    "size_in_bytes": 330994794,
+    "source": "8cb882c3e0416325ccef68e3b31671757f47f69d",
+    "versionCode": 2103527,
+    "workflow_id": 397702717
+  },
+  "baseline_map": "4e8e4ac84e9ce4eb4d097e7f7db28629cc5749aba381247f8c8504d7f33559c2",
+  "engine": "5bffdbfecf5f3e001f6bfd5faed14144c1a49e59a6af6734e573f9316499f979",
+  "map": "6b06679d2697bde56b0fb03860b5537fe542ccdeb590ec1e648012bc6ddbb579",
+  "mode": "arm64-only-no-installer",
+  "native": {
+    "xbmc/platform/android/activity/InfinityProtectedWrites.h": {
+      "after": "47c2a712ac630dd9cf8a5b48faaac4eafb1082aae7be193870b2a474df94474d",
+      "before": "779c2abd2f956731c3eeefd027f7af81c0b928b91654de4fe785519665e4be76"
+    },
+    "xbmc/platform/android/activity/InfinityScriptPersistence.h": {
+      "after": "4795e1db53ee08e5676260b202bc05f0fe20083c49cd6942eb575e30a3562e5d",
+      "before": "0b165cacc3f8dba0ca7148ef701639be323ebfbf402278173cd5ad0466f4f3da"
+    }
+  },
+  "python": {
+    "Python/ceval.c": {
+      "after": "a5b09f3471e420608b620e7729e3a98233f4fab9063fba25a23f4d4c44ec6e05",
+      "before": "a51d174a7ea36faac6955765a71c7c3e734eec3dc5012fb0bc0b5be25f079fcd"
+    },
+    "Python/import.c": {
+      "after": "8fa0c6333d4723ec4ae47237fcefd350111cf83bf0f1563dfca99dc51c55781a",
+      "before": "ea97f61e16b2ca6676d9bfa25e2b3604030b84d610911efe0f79681d10017875"
+    }
+  },
+  "python_sha512": "11e06f2ffe1f66888cb5b4e9f607de815294d6863a77eda6ec6d7c724ef158df9f51881f4a956d4a6fa973c2fb6fd031d495e3496e9b0bb53793fb1cc8434c63"
+}
