@@ -1,0 +1,7 @@
+# Infinity 531 forward skin update
+
+Owner selection covers section headings, player translucency, mixed light and dark colors, UI and animation polish, responsiveness, push and install over signed 531 on the connected Fold. Preserve the accepted pointer. Pair the candidate with forward recovery of the 531 content. The original signing registry determines version allocation. No native, provider, data, search, cast routing, shutdown, or Cobra changes. Use the existing SportHD installation prompt separately for the missing dependency.
+
+Before packaging, verify the player and heading patches against the signed input and check both in combination. Check the ten board light values with explicit, absent and native themes, selected section contrast, Home easing and focus changes and the guarded video header fade. Keep motion controls, original focus paths, navigation actions, geometry, scrolling, inactive skins and the original playback contract. Update the skin identity and protected-file checksums. Require exact ownership, member, certificate, package and in-place upgrade checks. Retain a forward package with only version, identity and protection metadata over 531.
+
+Selected on-device check after update covers launch and responsiveness, visible Home colors and menu focus, video section navigation, and Sports availability. Do not advance a movie, reset data, run unrelated suites or perform a shutdown acceptance test. Exit the current app normally before installation if it is running.

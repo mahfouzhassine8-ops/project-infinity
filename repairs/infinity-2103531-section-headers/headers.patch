@@ -1,0 +1,47 @@
+--- a/assets/addons/skin.infinity.diggz/unified/MyVideoNav.xml
++++ b/assets/addons/skin.infinity.diggz/unified/MyVideoNav.xml
+@@ -1112,8 +1112,8 @@
+       <description>InfinityCinemaBrowse: legacy projection</description>
+       <visible>![String.IsEqual(Skin.String(Infinity.HomeView),cinema) + [Control.IsVisible(50) | Control.IsVisible(65050) | Control.IsVisible(65051) | Control.IsVisible(65052)]]</visible>
+       <include content="InfinitySecondaryHeader">
+-        <param name="Title" value="VIDEOS"/>
+-        <param name="Subtitle" value="$VAR[InfinityResumeDirectoryTitle]"/>
++        <param name="Title" value="$VAR[InfinityVideoSectionTitle]"/>
++        <param name="Subtitle" value="$VAR[InfinityVideoSectionCaption]"/>
+       </include>
+     </control>
+     <include>InfinityCinemaBrowseHeader</include>
+--- a/assets/addons/skin.infinity.diggz/unified/Variables.xml
++++ b/assets/addons/skin.infinity.diggz/unified/Variables.xml
+@@ -1,5 +1,31 @@
+ <?xml version='1.0' encoding='utf-8'?>
+ <includes>
++  <!-- The Home cursor can already have moved. Identify the open directory instead. -->
++  <expression name="InfinityBrowseMovies">String.StartsWith(Container.FolderPath,plugin://plugin.video.umbrella/?action=movieNavigator&amp;)</expression>
++  <expression name="InfinityBrowseShows">String.StartsWith(Container.FolderPath,plugin://plugin.video.umbrella/?action=tvNavigator&amp;)</expression>
++  <expression name="InfinityTraktMovies">String.StartsWith(Container.FolderPath,plugin://plugin.video.umbrella/?action=mymovieNavigator&amp;)</expression>
++  <expression name="InfinityTraktShows">String.StartsWith(Container.FolderPath,plugin://plugin.video.umbrella/?action=mytvNavigator&amp;)</expression>
++  <expression name="InfinityMovieLibrary">String.IsEqual(Container.FolderPath,plugin://script.infinity.commandcenter/?action=movies)</expression>
++  <expression name="InfinityTVLibrary">String.IsEqual(Container.FolderPath,plugin://script.infinity.commandcenter/?action=tv)</expression>
++  <variable name="InfinityVideoSectionTitle">
++    <value condition="$EXP[InfinityBrowseMovies]">MOVIES</value>
++    <value condition="$EXP[InfinityBrowseShows]">TV SHOWS</value>
++    <value condition="String.IsEqual(Container.FolderPath,plugin://plugin.video.sporthdme/) | String.IsEqual(Container.FolderPath,plugin://plugin.video.sporthdme)">SPORTS</value>
++    <value condition="$EXP[InfinityTraktMovies]">TRAKT MOVIES</value>
++    <value condition="$EXP[InfinityTraktShows]">TRAKT TV</value>
++    <value condition="$EXP[InfinityMovieLibrary]">INFINITY MOVIES</value>
++    <value condition="$EXP[InfinityTVLibrary]">INFINITY TV</value>
++    <value condition="String.IsEqual(Container.FolderPath,plugin://plugin.program.iagl/) | String.IsEqual(Container.FolderPath,plugin://plugin.program.iagl)">ARCADE</value>
++    <value condition="String.StartsWith(Container.FolderPath,plugin://script.infinity.commandcenter/?action=library&amp;) | String.StartsWith(Container.FolderPath,plugin://script.infinity.commandcenter/?action=custom-lists&amp;)">INFINITY</value>
++    <value>VIDEOS</value>
++  </variable>
++  <variable name="InfinityVideoSectionCaption">
++    <value condition="$EXP[InfinityBrowseMovies] | $EXP[InfinityBrowseShows]">Discover</value>
++    <value condition="$EXP[InfinityTraktMovies] | $EXP[InfinityTraktShows]">My Trakt library</value>
++    <value condition="$EXP[InfinityMovieLibrary] | $EXP[InfinityTVLibrary]">My library</value>
++    <value>$VAR[InfinityResumeDirectoryTitle]</value>
++  </variable>
++
+   <variable name="InfinityResumeDirectoryTitle">
+     <value condition="String.IsEqual(Container.PluginName,script.infinity.commandcenter) + !String.IsEmpty(Container.PluginCategory)">$INFO[Container.PluginCategory]</value>
+     <value>$INFO[Container.FolderName]</value>

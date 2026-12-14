@@ -1,0 +1,331 @@
+--- a/assets/addons/skin.infinity.diggz/unified/IncludesVariables.xml
++++ b/assets/addons/skin.infinity.diggz/unified/IncludesVariables.xml
+@@ -3923,2 +3923,10 @@
+   </variable>
++  <variable name="InfinityHomeSelectedFill">
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">FFE1F4FC</value>
++    <value>FF092538</value>
++  </variable>
++  <variable name="InfinityHomeSelectedIcon">
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">FF00658E</value>
++    <value>FF53D8FF</value>
++  </variable>
+   <variable name="InfinityCollectiveFocus">
+@@ -3972,3 +3980,3 @@
+     <value condition="String.IsEqual(Skin.String(Infinity.DarkAppearance),oled) + [String.IsEqual(Window(Home).Property(Infinity.SystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + [String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),OLED)]]]">FF000000</value><value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED)">FF000000</value>
+-    <value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light)">FFF8FBFE</value>
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">FFF8FBFE</value>
+     <value>FF000000</value>
+@@ -3977,3 +3985,3 @@
+     <value condition="String.IsEqual(Skin.String(Infinity.DarkAppearance),oled) + [String.IsEqual(Window(Home).Property(Infinity.SystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + [String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),OLED)]]]">FF000000</value><value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED)">F5000000</value>
+-    <value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light)">F8FFFFFF</value>
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">F8FFFFFF</value>
+     <value>F5000000</value>
+@@ -3982,3 +3990,3 @@
+     <value condition="String.IsEqual(Skin.String(Infinity.DarkAppearance),oled) + [String.IsEqual(Window(Home).Property(Infinity.SystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + [String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),OLED)]]]">FF000000</value><value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED)">F0000000</value>
+-    <value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light)">F2EEF6FB</value>
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">F2EEF6FB</value>
+     <value>F0000000</value>
+@@ -3987,3 +3995,3 @@
+     <value condition="String.IsEqual(Skin.String(Infinity.DarkAppearance),oled) + [String.IsEqual(Window(Home).Property(Infinity.SystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + [String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),OLED)]]]">FF000000</value><value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED)">FF000000</value>
+-    <value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light)">FFF0F6FA</value>
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">FFF0F6FA</value>
+     <value>FF000000</value>
+@@ -3992,3 +4000,3 @@
+     <value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED)">FF174A60</value>
+-    <value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light)">FFCAE5F2</value>
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">FFCAE5F2</value>
+     <value>FF174A60</value>
+@@ -3996,3 +4004,3 @@
+   <variable name="InfinityBoardText">
+-    <value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light)">FF0B2030</value>
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">FF0B2030</value>
+     <value>FFF7FBFF</value>
+@@ -4000,3 +4008,3 @@
+   <variable name="InfinityBoardTextMuted">
+-    <value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light)">FF587083</value>
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">FF587083</value>
+     <value>FFABC0CF</value>
+@@ -4004,3 +4012,3 @@
+   <variable name="InfinityBoardAccent">
+-    <value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light)">FF05A9E8</value>
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">FF05A9E8</value>
+     <value>FF04C8FF</value>
+@@ -4008,3 +4016,3 @@
+   <variable name="InfinityBoardBorder">
+-    <value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light)">FFCAE5F2</value>
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">FFCAE5F2</value>
+     <value>FF174A60</value>
+@@ -4012,3 +4020,3 @@
+   <variable name="InfinityBoardScrim">
+-    <value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light)">36081A28</value>
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">36081A28</value>
+     <value>A0000000</value>
+--- a/assets/addons/skin.infinity.diggz/unified/Home.xml
++++ b/assets/addons/skin.infinity.diggz/unified/Home.xml
+@@ -1603,3 +1603,3 @@
+           <label>EXPLORE FEATURED ›</label>
+-          <animation effect="zoom" start="100" end="101.5" time="90" tween="quadratic" easing="out" reversible="true" condition="[Control.HasFocus(9090)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
++          <animation effect="zoom" start="100" end="101.5" time="115" tween="cubic" easing="out" reversible="true" condition="[Control.HasFocus(9090)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
+           <texturefocus border="16">infinity_ui/focus.png</texturefocus>
+@@ -5135,3 +5135,3 @@
+         <label>VIEW ALL ›</label>
+-        <animation effect="zoom" start="100" end="101.5" time="90" tween="quadratic" easing="out" reversible="true" condition="[Control.HasFocus(9090)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
++        <animation effect="zoom" start="100" end="101.5" time="115" tween="cubic" easing="out" reversible="true" condition="[Control.HasFocus(9090)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
+         <texturefocus border="16">infinity_ui/focus.png</texturefocus>
+@@ -5306,3 +5306,3 @@
+         <label>VIEW ALL ›</label>
+-        <animation effect="zoom" start="100" end="101.5" time="90" tween="quadratic" easing="out" reversible="true" condition="[Control.HasFocus(9090)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
++        <animation effect="zoom" start="100" end="101.5" time="115" tween="cubic" easing="out" reversible="true" condition="[Control.HasFocus(9090)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
+         <texturefocus border="16">infinity_ui/focus.png</texturefocus>
+@@ -6046,3 +6046,3 @@
+         <label>VIEW ALL ›</label>
+-        <animation effect="zoom" start="100" end="101.5" time="90" tween="quadratic" easing="out" reversible="true" condition="[Control.HasFocus(8898)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
++        <animation effect="zoom" start="100" end="101.5" time="115" tween="cubic" easing="out" reversible="true" condition="[Control.HasFocus(8898)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
+         <texturefocus border="16">infinity_ui/focus.png</texturefocus>
+@@ -7121,3 +7121,3 @@
+         <label>VIEW ALL ›</label>
+-        <animation effect="zoom" start="100" end="101.5" time="90" tween="quadratic" easing="out" reversible="true" condition="[Control.HasFocus(8895)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
++        <animation effect="zoom" start="100" end="101.5" time="115" tween="cubic" easing="out" reversible="true" condition="[Control.HasFocus(8895)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
+         <texturefocus border="16">infinity_ui/focus.png</texturefocus>
+@@ -7758,3 +7758,3 @@
+             <height>94.4444%</height>
+-            <texture border="18" colordiffuse="$VAR[InfinityPaletteCardSurface]">infinity_ui/contract_white.png</texture>
++            <texture border="18" colordiffuse="$VAR[InfinityHomeSelectedFill]">infinity_ui/contract_white.png</texture>
+           </control>
+@@ -7772,3 +7772,3 @@
+             <height>23.333333%</height>
+-            <texture colordiffuse="$VAR[InfinityCollectiveTextPrimary]" background="true">$VAR[InfinityContentItemIcon]</texture>
++            <texture colordiffuse="$VAR[InfinityHomeSelectedIcon]" background="true">$VAR[InfinityContentItemIcon]</texture>
+           </control>
+@@ -8155,3 +8155,3 @@
+         <label>VIEW ALL ›</label>
+-        <animation effect="zoom" start="100" end="101.5" time="90" tween="quadratic" easing="out" reversible="true" condition="[Control.HasFocus(8897)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
++        <animation effect="zoom" start="100" end="101.5" time="115" tween="cubic" easing="out" reversible="true" condition="[Control.HasFocus(8897)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
+         <texturefocus border="16">infinity_ui/focus.png</texturefocus>
+@@ -8224,3 +8224,3 @@
+         <label>VIEW ALL ›</label>
+-        <animation effect="zoom" start="100" end="101.5" time="90" tween="quadratic" easing="out" reversible="true" condition="[Control.HasFocus(8895)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
++        <animation effect="zoom" start="100" end="101.5" time="115" tween="cubic" easing="out" reversible="true" condition="[Control.HasFocus(8895)] + [String.IsEmpty(Window(Home).Property(Infinity.RuntimeCapabilitiesReady)) | String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),true)]">Conditional</animation>
+         <texturefocus border="16">infinity_ui/focus.png</texturefocus>
+@@ -8812,3 +8812,3 @@
+           <visible>[String.IsEqual(Container(9000).ListItem.Property(section),movies)] + !Control.IsVisible(29900)</visible>
+-          <animation effect="zoom" start="100.5" end="100" time="700" tween="sine" easing="out" condition="[Control.HasFocus(8601)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="101" end="100" time="360" tween="cubic" easing="out" condition="[Control.HasFocus(8601)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+         </control>
+@@ -8823,3 +8823,3 @@
+           <visible>[String.IsEqual(Container(9000).ListItem.Property(section),tvshows)] + !Control.IsVisible(29900)</visible>
+-          <animation effect="zoom" start="100.5" end="100" time="700" tween="sine" easing="out" condition="[Control.HasFocus(8602)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="101" end="100" time="360" tween="cubic" easing="out" condition="[Control.HasFocus(8602)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+         </control>
+@@ -8834,3 +8834,3 @@
+           <visible>[String.IsEqual(Container(9000).ListItem.Property(section),sports)] + !Control.IsVisible(29900)</visible>
+-          <animation effect="zoom" start="100.5" end="100" time="700" tween="sine" easing="out" condition="[Control.HasFocus(8606)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="101" end="100" time="360" tween="cubic" easing="out" condition="[Control.HasFocus(8606)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+         </control>
+@@ -8845,3 +8845,3 @@
+           <visible>[String.IsEqual(Container(9000).ListItem.Property(section),music)] + !Control.IsVisible(29900)</visible>
+-          <animation effect="zoom" start="100.5" end="100" time="700" tween="sine" easing="out" condition="[Control.HasFocus(8607)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="101" end="100" time="360" tween="cubic" easing="out" condition="[Control.HasFocus(8607)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+         </control>
+@@ -8856,3 +8856,3 @@
+           <visible>[String.IsEqual(Container(9000).ListItem.Property(section),addons)] + !Control.IsVisible(29900)</visible>
+-          <animation effect="zoom" start="100.5" end="100" time="700" tween="sine" easing="out" condition="[Control.HasFocus(8610)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="101" end="100" time="360" tween="cubic" easing="out" condition="[Control.HasFocus(8610)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+         </control>
+@@ -8867,3 +8867,3 @@
+           <visible>[String.IsEqual(Container(9000).ListItem.Property(section),tvguide)] + !Control.IsVisible(29900)</visible>
+-          <animation effect="zoom" start="100.5" end="100" time="700" tween="sine" easing="out" condition="[Control.HasFocus(8605)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="101" end="100" time="360" tween="cubic" easing="out" condition="[Control.HasFocus(8605)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+         </control>
+@@ -8878,3 +8878,3 @@
+           <visible>[[String.IsEqual(Container(9000).ListItem.Property(section),traktmovies)] + !Control.IsVisible(29900)] + [String.IsEqual(Container(9000).ListItem.Property(hubsource),trakt)]</visible>
+-          <animation effect="zoom" start="100.5" end="100" time="700" tween="sine" easing="out" condition="[Control.HasFocus(8604)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="101" end="100" time="360" tween="cubic" easing="out" condition="[Control.HasFocus(8604)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+         </control>
+@@ -8889,3 +8889,3 @@
+           <visible>[[String.IsEqual(Container(9000).ListItem.Property(section),traktmovies)] + !Control.IsVisible(29900)] + [String.IsEqual(Container(9000).ListItem.Property(hubsource),infinity)]</visible>
+-          <animation effect="zoom" start="100.5" end="100" time="700" tween="sine" easing="out" condition="[Control.HasFocus(28604)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="101" end="100" time="360" tween="cubic" easing="out" condition="[Control.HasFocus(28604)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+         </control>
+@@ -8900,3 +8900,3 @@
+           <visible>[[String.IsEqual(Container(9000).ListItem.Property(section),trakttv)] + !Control.IsVisible(29900)] + [String.IsEqual(Container(9000).ListItem.Property(hubsource),trakt)]</visible>
+-          <animation effect="zoom" start="100.5" end="100" time="700" tween="sine" easing="out" condition="[Control.HasFocus(8603)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="101" end="100" time="360" tween="cubic" easing="out" condition="[Control.HasFocus(8603)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+         </control>
+@@ -8911,3 +8911,3 @@
+           <visible>[[String.IsEqual(Container(9000).ListItem.Property(section),trakttv)] + !Control.IsVisible(29900)] + [String.IsEqual(Container(9000).ListItem.Property(hubsource),infinity)]</visible>
+-          <animation effect="zoom" start="100.5" end="100" time="700" tween="sine" easing="out" condition="[Control.HasFocus(28603)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="101" end="100" time="360" tween="cubic" easing="out" condition="[Control.HasFocus(28603)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+         </control>
+@@ -8922,3 +8922,3 @@
+           <visible>[String.IsEqual(Container(9000).ListItem.Property(section),infinity)] + !Control.IsVisible(29900)</visible>
+-          <animation effect="zoom" start="100.5" end="100" time="700" tween="sine" easing="out" condition="[Control.HasFocus(8611)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="101" end="100" time="360" tween="cubic" easing="out" condition="[Control.HasFocus(8611)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+         </control>
+@@ -8933,3 +8933,3 @@
+           <visible>[String.IsEqual(Container(9000).ListItem.Property(section),favourites)] + !Control.IsVisible(29900)</visible>
+-          <animation effect="zoom" start="100.5" end="100" time="700" tween="sine" easing="out" condition="[Control.HasFocus(8609)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="101" end="100" time="360" tween="cubic" easing="out" condition="[Control.HasFocus(8609)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+         </control>
+@@ -8944,3 +8944,3 @@
+           <visible>[String.IsEqual(Container(9000).ListItem.Property(section),arcade)] + !Control.IsVisible(29900)</visible>
+-          <animation effect="zoom" start="100.5" end="100" time="700" tween="sine" easing="out" condition="[Control.HasFocus(8608)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="101" end="100" time="360" tween="cubic" easing="out" condition="[Control.HasFocus(8608)] + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+         </control>
+@@ -9081,3 +9081,3 @@
+           </control>
+-          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
++          <animation effect="fade" start="0" end="100" time="145" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+         </control>
+@@ -9125,3 +9125,3 @@
+           </control>
+-          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
++          <animation effect="fade" start="0" end="100" time="145" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+         </control>
+@@ -9169,3 +9169,3 @@
+           </control>
+-          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
++          <animation effect="fade" start="0" end="100" time="145" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+         </control>
+@@ -9213,3 +9213,3 @@
+           </control>
+-          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
++          <animation effect="fade" start="0" end="100" time="145" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+         </control>
+@@ -9257,3 +9257,3 @@
+           </control>
+-          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
++          <animation effect="fade" start="0" end="100" time="145" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+         </control>
+@@ -9301,3 +9301,3 @@
+           </control>
+-          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
++          <animation effect="fade" start="0" end="100" time="145" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+         </control>
+@@ -9385,3 +9385,3 @@
+           <visible>String.IsEqual(Container(9000).ListItem.Property(hubsource),infinity)</visible></control>
+-          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
++          <animation effect="fade" start="0" end="100" time="145" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+         </control>
+@@ -9469,3 +9469,3 @@
+           <visible>String.IsEqual(Container(9000).ListItem.Property(hubsource),infinity)</visible></control>
+-          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
++          <animation effect="fade" start="0" end="100" time="145" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+         </control>
+@@ -9513,3 +9513,3 @@
+           </control>
+-          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
++          <animation effect="fade" start="0" end="100" time="145" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+         </control>
+@@ -9557,3 +9557,3 @@
+           </control>
+-          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
++          <animation effect="fade" start="0" end="100" time="145" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+         </control>
+@@ -9601,3 +9601,3 @@
+           </control>
+-          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
++          <animation effect="fade" start="0" end="100" time="145" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+         </control>
+@@ -9688,3 +9688,3 @@
+           <onup condition="String.IsEqual(Container(9000).ListItem.Property(section),arcade)">8608</onup>
+-          <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19500) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++          <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19500) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           <animation effect="slide" start="0,24" end="0,0" time="280" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+@@ -9774,3 +9774,3 @@
+             <onback>SetFocus(19500)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19510) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19510) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -9797,3 +9797,3 @@
+             <onback>SetFocus(19500)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19517) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19517) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -9825,3 +9825,3 @@
+             <onback>SetFocus(19500)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19518) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19518) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -9847,3 +9847,3 @@
+             <onback>SetFocus(19500)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19519) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19519) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -9870,3 +9870,3 @@
+             <onback>SetFocus(19500)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19520) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19520) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -9893,3 +9893,3 @@
+             <onback>SetFocus(19500)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19521) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19521) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -9913,3 +9913,3 @@
+             <onback>SetFocus(19500)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19522) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19522) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+             <onclick>ClearProperty(Infinity.CinemaDrawerLevel,home)</onclick>
+@@ -9943,3 +9943,3 @@
+             <onback>SetFocus(19500)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19523) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19523) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -9966,3 +9966,3 @@
+             <onback>SetFocus(19500)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19524) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19524) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -9989,3 +9989,3 @@
+             <onback>SetFocus(19500)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19525) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19525) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -9995,3 +9995,3 @@
+           <animation effect="slide" start="0,500" end="0,0" time="400" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+-          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
++          <animation effect="fade" start="0" end="100" time="145" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+           <bottom>0</bottom>
+@@ -10239,3 +10239,3 @@
+             <onback>SetFocus(19510)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19610) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19610) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -10265,3 +10265,3 @@
+             <onback>SetFocus(19510)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19611) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19611) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -10291,3 +10291,3 @@
+             <onback>SetFocus(19510)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19612) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19612) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -10317,3 +10317,3 @@
+             <onback>SetFocus(19510)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19613) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19613) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -10339,3 +10339,3 @@
+             <onback>SetFocus(19510)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19614) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19614) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -10367,3 +10367,3 @@
+             <onback>SetFocus(19510)</onback>
+-            <animation effect="zoom" start="100" end="100.6" time="140" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19615) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
++            <animation effect="zoom" start="100" end="100.9" time="125" tween="cubic" easing="out" reversible="true" condition="Control.HasFocus(19615) + !String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)" center="auto">Conditional</animation>
+           </control>
+@@ -10373,3 +10373,3 @@
+           <animation effect="slide" start="0,640" end="0,0" time="440" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+-          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
++          <animation effect="fade" start="0" end="100" time="145" tween="cubic" easing="out" reversible="true" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">VisibleChange</animation>
+           <bottom>0</bottom>
+--- a/assets/addons/skin.infinity.diggz/unified/MyVideoNav.xml
++++ b/assets/addons/skin.infinity.diggz/unified/MyVideoNav.xml
+@@ -1113,2 +1113,3 @@
+       <visible>![String.IsEqual(Skin.String(Infinity.HomeView),cinema) + [Control.IsVisible(50) | Control.IsVisible(65050) | Control.IsVisible(65051) | Control.IsVisible(65052)]]</visible>
++      <animation effect="fade" start="68" end="100" time="135" tween="cubic" easing="out" condition="!String.IsEqual(Window(Home).Property(Infinity.OptionalMotionAllowed),false)">WindowOpen</animation>
+       <include content="InfinitySecondaryHeader">
