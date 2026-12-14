@@ -1,0 +1,2 @@
+set -eu
+g++ -std=c++17 -O0 -Wno-deprecated-declarations -pthread -no-pie -rdynamic -Wl,--wrap=Py_Initialize -I"$1"/xbmc -I"$PY"/../sqlite-autoconf-3390400 -I"$PY"/Include/internal -I"$PY" -I"$PY"/Include -I"$PY"/Python -x c++ "$L/observer.cpp.in" -x none "$LAB"/static/{reg,extensions}.o "$PREV"/host/{read,ceval}.o "$PY"/libpython3.11.a -lm -ldl -lexpat -l:libffi.so.8 -l:libcrypto.so.3 -l:libsqlite3.so.0 -o "$B/$2"

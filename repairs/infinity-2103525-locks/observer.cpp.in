@@ -1,0 +1,144 @@
+// Isolated CPython 3.11.7, production observer, resource ledger and database barrier.
+#include <Python.h>
+#define INFINITY_SCRIPT_OBSERVER_HOST
+#define INFINITY_DATABASE_BARRIER_TEST
+#include "interfaces/python/InfinityPythonPersistence.h"
+#include "dbwrappers/InfinityDatabaseBarrier.h"
+#include <cassert>
+#include <iostream>
+#include <sys/resource.h>
+extern "C" int InfinityCommandCenterIdentityV1(const char*,char*,size_t,char*,size_t,unsigned int*) { abort(); }
+extern "C" int InfinityImportStopArmed(PyThreadState*) noexcept {return 0;}
+namespace L=InfinityScriptPersistence;
+namespace B=InfinityDatabaseBarrier;
+static void run(const char* code) {
+  if (PyRun_SimpleString(code)) {PyErr_Print();abort();}
+}
+int main(int argc, char**argv){
+  assert(argc==3);
+  const std::string mode=argv[1];
+  std::wstring library;
+  for (const unsigned char c:std::string(argv[2])) library+=c;
+  Py_SetPath(library.c_str());Py_DontWriteBytecodeFlag=1;Py_OptimizeFlag=1;Py_Initialize();
+  assert(std::strncmp(Py_GetVersion(),"3.11.7",6)==0);
+  auto* main=PyThreadState_Get();
+  auto* sub=Py_NewInterpreter();assert(sub);
+  auto* interp=sub->interp;
+  L::Admit(22,"script.infinityqa.locks:service.py");
+  auto* ctx=InfinityPythonPersistence::Start(22,interp);
+  if(PyErr_Occurred())PyErr_Print();
+  assert(ctx && ctx->observer);
+  run(R"PY(
+import os,fcntl,contextlib
+base=os.getcwd()+'/profile/addon_data/script.infinityqa.locks/'
+service=base+'embedded-service.lock'
+settings=base+'embedded-settings.lock'
+@contextlib.contextmanager
+def locked(path,nb=False):
+    stream=open(path,'a+b')
+    try:
+        fcntl.flock(stream.fileno(),fcntl.LOCK_EX | (fcntl.LOCK_NB if nb else 0))
+        yield
+    finally:
+        stream.close()
+)PY");
+  if(mode=="old" || mode=="closed")run(R"PY(
+# Force distinct original descriptor numbers without 19 simultaneous locks.
+holders=[]
+with locked(service,True):
+    for i in range(19):
+        with locked(settings):pass
+        holders.append(open(os.devnull,'rb'))
+for h in holders:h.close()
+)PY");
+
+  if(mode=="os-close")run(R"PY(
+fd=os.open(settings,os.O_RDWR|os.O_CREAT)
+fcntl.flock(fd,fcntl.LOCK_EX)
+os.close(fd)
+)PY");
+  if(mode=="duplicate" || mode=="reused")run(R"PY(
+with locked(settings):
+    pass
+fd=os.open(settings,os.O_RDWR)
+fcntl.flock(fd,fcntl.LOCK_EX)
+copy=os.dup(fd)
+os.close(fd)
+)PY");
+  if(mode=="reused")run(R"PY(
+other=os.open(service,os.O_RDWR|os.O_CREAT)
+assert other==fd
+fcntl.flock(other,fcntl.LOCK_EX)
+fcntl.flock(other,fcntl.LOCK_UN)
+os.close(other)
+)PY");
+  if(mode=="explicit" || mode=="live" || mode=="borrowed")run(R"PY(
+fd=os.open(settings,os.O_CREAT|os.O_RDWR)
+fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+)PY");
+  if(mode=="borrowed")run("open(fd,'a+b',closefd=False).close()");
+  if(mode=="failed-close")run("fd=os.open(settings,os.O_CREAT|os.O_RDWR)\nfcntl.flock(fd,fcntl.LOCK_EX)\n");
+  if(mode=="failed-close"){
+    auto* d=PyModule_GetDict(PyImport_AddModule("__main__"));
+    const int fd=static_cast<int>(PyLong_AsLong(PyDict_GetItemString(d,"fd")));
+    assert(close(fd)==0); // unobserved native close, then a real EBADF
+    run("try: os.close(fd)\nexcept OSError: pass\nelse: raise AssertionError()");
+  }
+  if(mode=="explicit")run("fcntl.flock(fd,fcntl.LOCK_UN);os.close(fd)");
+  if(mode=="ordinary")run("with locked(base+'history.db'):pass");
+  if(mode=="replace" || mode=="pending" || mode=="buffer" || mode=="child" ||
+     mode=="denied" || mode=="active" || mode=="exhausted" || mode=="sqlite" || mode=="unconfirmed")
+    run("with locked(settings): pass");
+  if(mode=="replace")run("os.rename(settings,settings+'.old'); open(settings,'a+b').close()");
+  if(mode=="sqlite")
+    run("import sqlite3\nc=sqlite3.connect(base+'state.db')\nc.execute('create table t(x)')\nc.execute('insert into t values(2)')\nassert c.in_transaction");
+  int dup=-1;
+  if(mode=="duplicate" || mode=="reused" || mode=="live" || mode=="borrowed"){
+    auto* d=PyModule_GetDict(PyImport_AddModule("__main__"));
+    dup=static_cast<int>(PyLong_AsLong(PyDict_GetItemString(d,(mode=="duplicate" || mode=="reused")?"copy":"fd")));
+    assert(dup>=0 && fcntl(dup,F_GETFD)>=0);
+  }
+  if(mode!="active" && mode!="sqlite"){
+    InfinityPythonPersistence::Finish(ctx,sub);
+    assert(ctx->finalized);
+    Py_EndInterpreter(sub);
+    PyThreadState_Swap(main);
+    InfinityPythonPersistence::End(ctx,interp);
+    assert(L::Get().retiredInvokers.count(22));
+  }
+  char cwd[4096]; assert(getcwd(cwd,sizeof(cwd)));
+  std::string parent=std::string(cwd)+"/profile";
+  auto state=parent+"/addon_data/script.infinityqa.locks/state";
+  if(mode=="pending")L::SetProtectedTransaction("sqlite:pending",state,true);
+  if(mode=="buffer")L::SetProtectedBuffer(22,"pending",{state},true);
+  if(mode=="unconfirmed")L::SetProtectedTransaction("flock:999",state+".lock",true,"file_lock_transaction");
+  if(mode=="child")L::BindProtectedChild(L::BeginProtectedOperation(123,{state},"pending write"),getpid());
+  assert(L::BeginWriteProtection(73,{parent},{}));
+  assert(L::CloseParticipantWrites(73));
+  assert(B::Begin(73));
+  if(mode=="exhausted"){
+    struct rlimit lim{};
+    assert(getrlimit(RLIMIT_NOFILE,&lim)==0);
+    lim.rlim_cur=3;
+    assert(setrlimit(RLIMIT_NOFILE,&lim)==0);
+  }
+  auto snapshot=B::GetSnapshot();
+  auto proof=L::EssentialWrites();
+  std::cout<<mode<<" resources="<<snapshot.protectedResourceBlockers<<" ready="<<snapshot.Ready()<<std::endl;
+  if(mode=="old"){
+    assert(!snapshot.Ready() && snapshot.protectedResourceBlockers==20 && !L::SealEssentialWrites(73));
+    assert(proof.blockers.size()==20);
+    for(auto& why:proof.blockers)assert(why.find("pending_protected_file_lock_transaction:flock:")==0);
+    return 0;
+  }
+  if(mode!="closed" && mode!="os-close" && mode!="explicit"){
+    assert(!snapshot.Ready() && !proof.blockers.empty() && !B::Seal(73) &&
+           !L::SealEssentialWrites(73) && !L::EssentialWritesAuthorized(73));
+    if(mode=="duplicate" || mode=="reused"){
+      assert(close(dup)==0);
+      assert(B::GetSnapshot().Ready());
+    } else return 0;
+  }
+  assert(B::GetSnapshot().Ready() && L::EssentialWrites().blockers.empty());
+  assert(B::Seal(73) && L::SealEssentialWrites(73) && L::EssentialWritesAuthorized(73));
+}
