@@ -1,0 +1,64 @@
+--- a/plugin.py
++++ b/plugin.py
+@@ -637,7 +637,38 @@
+     return render
+
+
+-def _list_item(entry, data, bucket='', list_name='', render=None):
++def _home_progress_views(data, visible):
++    """Restrict repeated progress lookups to a complete, proven identity group."""
++    if len(visible) < 2 or any(len(data[b]) > hub.BUCKET_LIMITS[b] for b in ('items', 'watched')):
++        return {}
++    wanted = {}
++    for entry in visible:
++        key = entry.get('key')
++        identity = hub._resume_identity(entry)
++        if (isinstance(key, str) and hub.KEY_RE.fullmatch(key) and identity and
++                identity['kind'] in ('movie', 'episode') and
++                identity == hub._resume_identity(data['items'].get(key))):
++            wanted[key] = entry
++    if len(wanted) < 2:
++        return {}
++
++    # Same ordering, membership and episode scope as exact_progress. Adding a
++    # duplicate identity cannot join groups. For a conflict or any unproven
++    # row, leave the entire snapshot to the original resolver.
++    rows = [(bucket, key, row) for bucket in ('items', 'watched')
++            for key, row in data[bucket].items() if hub.KEY_RE.fullmatch(str(key))
++            and isinstance(row, dict) and hub._resume_identity(row)]
++    groups = hub._resume_groups([row for _, _, row in rows], series=False)
++    selected = {key: group for (bucket, key, _), group in zip(rows, groups)
++                if bucket == 'items' and key in wanted and group[0] == 'group'}
++    views = {group: dict(data, items={}, watched={}) for group in set(selected.values())}
++    for (bucket, key, row), group in zip(rows, groups):
++        if group in views:
++            views[group][bucket][key] = row
++    return {id(wanted[key]): views[group] for key, group in selected.items()}
++
++
++def _list_item(entry, data, bucket='', list_name='', render=None, *, progress_view=None):
+     key = str(entry.get('key') or '')
+     target = navigation_target(entry, data, bucket, render)
+     if not target:
+@@ -649,7 +680,7 @@
+     li = xbmcgui.ListItem(label=label, label2=label2, path=target, offscreen=True)
+     flags = render.get('watched_flags', {}) if render is not None and render.get('watched_data') is data else {}
+     watched = flags[key] if key in flags else hub.is_watched(data, key)
+-    progress = hub.exact_progress(data, entry)
++    progress = hub.exact_progress(data if progress_view is None else progress_view, entry)
+     in_progress = progress is not None
+     info = {
+         'title': str(entry.get('title') or label),
+@@ -768,9 +799,11 @@
+     rendered = time.monotonic()
+     visible = values[:20 if PARAMS.get('home') == '1' else 100]
+     render = prepare_render(data, visible, render)
++    views = (_home_progress_views(data, visible)
++             if PARAMS.get('home') == '1' and bucket == 'continue' and media in ('movie', 'tv') else {})
+     directory_items = []
+     for entry in visible:
+-        target, li = _list_item(entry, data, bucket, list_name, render)
++        target, li = _list_item(entry, data, bucket, list_name, render, progress_view=views.get(id(entry)))
+         directory_items.append((target, li, (hub.entry_identity(entry) or {}).get('kind') in ('tvshow', 'season')))
+     if directory_items:
+         xbmcplugin.addDirectoryItems(HANDLE, directory_items, len(directory_items))
