@@ -1,0 +1,241 @@
+{
+  "artifact": {
+    "digest": "sha256:e0763c387e57655737d714ab8f3cd81e63c1303288d08062de76612080a14569",
+    "id": 16735112603,
+    "name": "Infinity529-LockExit-duplicate-Android17-49254891330-EVIDENCE",
+    "size_in_bytes": 1586
+  },
+  "job": 151533934758,
+  "job_conclusion": "success",
+  "receipt": {
+    "active_module_files": [
+      "plugin.py",
+      "infinity_search.py",
+      "NAVIGATION-CONTRACTS.json",
+      "addon.xml"
+    ],
+    "after_close": [
+      [
+        "270",
+        "gone"
+      ],
+      [
+        "274",
+        "gone"
+      ],
+      [
+        "273",
+        "gone"
+      ],
+      [
+        "276",
+        "gone"
+      ],
+      [
+        "276",
+        "gone"
+      ],
+      [
+        "278",
+        "gone"
+      ],
+      [
+        "277",
+        "gone"
+      ],
+      [
+        "279",
+        "gone"
+      ],
+      [
+        "281",
+        "gone"
+      ],
+      [
+        "282",
+        "gone"
+      ],
+      [
+        "283",
+        "gone"
+      ],
+      [
+        "283",
+        "gone"
+      ],
+      [
+        "284",
+        "gone"
+      ],
+      [
+        "286",
+        "gone"
+      ],
+      [
+        "286",
+        "occupied"
+      ],
+      [
+        "286",
+        "gone"
+      ],
+      [
+        "288",
+        "gone"
+      ],
+      [
+        "289",
+        "gone"
+      ],
+      [
+        "290",
+        "gone"
+      ],
+      [
+        "264",
+        "occupied"
+      ]
+    ],
+    "android_api": 37,
+    "baseline": {
+      "dataDir": "/data/user/0/com.projectinfinity.kodi",
+      "firstInstallTime": "2026-12-14 09:33:23",
+      "uid": "10234",
+      "versionCode": "2103529"
+    },
+    "boot": {
+      "complete": true,
+      "engine_pid": 4504,
+      "installed_module_sha256": "8eaa8fb2e5128aaec09082db2465629b90267acb020c8e6fb03391c237552167",
+      "launch_ok": true,
+      "manifest_matched": true,
+      "manifest_readable": true,
+      "observed_module_sha256": "8eaa8fb2e5128aaec09082db2465629b90267acb020c8e6fb03391c237552167",
+      "process_observed": true,
+      "startup_trace": {
+        "addon": "script.infinity.commandcenter",
+        "bookkeeping_done_us": 112456005,
+        "create_us": 112026442,
+        "invoker": 0,
+        "returned_us": 112451456,
+        "tid": 4622
+      },
+      "trace_seen": true
+    },
+    "candidate": {
+      "dataDir": "/data/user/0/com.projectinfinity.kodi",
+      "firstInstallTime": "2026-12-14 09:33:23",
+      "uid": "10234",
+      "versionCode": "2103531"
+    },
+    "case": "duplicate",
+    "denied_classes": [
+      [
+        "4",
+        "absolute",
+        "different"
+      ],
+      [
+        "6",
+        "absolute",
+        "different"
+      ],
+      [
+        "76",
+        "anon",
+        "different"
+      ],
+      [
+        "122",
+        "absolute",
+        "different"
+      ]
+    ],
+    "engine_still_alive": true,
+    "exit": {
+      "authorization_consumed": false,
+      "checkpoint_saved": false,
+      "error": "native_admission: checkpoint_deadline_exceeded; owner proof incomplete",
+      "exit_policy": "essential_first_process_exit_v1",
+      "phase": "CHECKPOINT_FAILED",
+      "pid": 4504,
+      "process_death_confirmed": false,
+      "total_duration_ms": 25365,
+      "whole_package_death_confirmed": false
+    },
+    "external_samples": [
+      {
+        "fixture_handles": 1,
+        "stage": "requested",
+        "visible": 272
+      },
+      {
+        "fixture_handles": 1,
+        "stage": "requested",
+        "visible": 272
+      },
+      {
+        "fixture_handles": 1,
+        "stage": "requested",
+        "visible": 272
+      },
+      {
+        "fixture_handles": 1,
+        "stage": "failed",
+        "visible": 272
+      }
+    ],
+    "fd_checks": [
+      [
+        "273",
+        "4",
+        "0"
+      ]
+    ],
+    "fixture_stages": {
+      "bytecode.enter": 0,
+      "bytecode.returned": 0,
+      "execute.enter": 0,
+      "execution.finished": 0,
+      "gil.acquired": 0,
+      "gil.restore_acquired": 0,
+      "gil.restore_wait": 0,
+      "gil.wait": 0,
+      "handler.begin": 0,
+      "handler.ready": 0,
+      "interpreter.create": 0,
+      "interpreter.created": 0,
+      "interpreter.returned": 1,
+      "kodi.initialize": 0,
+      "kodi.initialized": 0,
+      "observer.begin": 0,
+      "observer.returned": 0,
+      "runtime.locked": 1,
+      "runtime.reused": 0,
+      "runtime.wait": 0
+    },
+    "log_buffer": "main: ring buffer is 16 MiB (1 MiB consumed, 4 MiB readable), max entry is 5120 B, max payload is 4068 B",
+    "marker": [
+      [
+        "16",
+        "1"
+      ]
+    ],
+    "owner_profile_used": false,
+    "physical_acceptance": false,
+    "safety": {
+      "active_native_writers": 0,
+      "blocking_jobs": [],
+      "essential_write_blockers": [
+        "pending_protected_file_lock_transaction:flock:retired:10:45:229620;writer_id=10;thread=128444601340096;checkpoint_generation=1;phase=2;target=/storage/emulated/0/Android/data/com.projectinfinity.kodi/files/.kodi/userdata/addon_data/script.infinityqa.locks/embedded-settings.lock"
+      ],
+      "essential_writes_durable": false,
+      "essential_writes_sealed": false,
+      "required_jobs": 0,
+      "unknown_job_owners": 0
+    },
+    "status": "PASS_RETAINED_DUPLICATE_BLOCKED_EXIT"
+  },
+  "run": 49254891330,
+  "source": "2aae1b7f50bd839438690355f9e64cecbe8e1f51"
+}

@@ -1,0 +1,53 @@
+{
+  "legacy_policy_suite": {
+    "after": "22 failures, 1 error",
+    "before": "22 failures, 1 error",
+    "command": "python .github/scripts/test_infinity_focused_policy.py",
+    "original_source": "92ff3ccf56515de7a88098e46da9140f30860328",
+    "same_cases": [
+      "ERROR: test_feature_fixture_never_loads_persistence_service (__main__.TransportBoundary.test_feature_fixture_never_loads_persistence_service)",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='saved-navigation')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='provider-pov')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='provider-umbrella')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='provider-seren')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='provider-future')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='multiimage')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='tracking-recovery')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='tracking-actions')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='tracking-continue')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='final-participant')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='final-continue')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='final-actions')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='final-pov')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='final-search-pov-enter')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='final-search-pov-button')",
+      "FAIL: test_selected_feature_success_does_not_close_or_reopen (__main__.TransportBoundary.test_selected_feature_success_does_not_close_or_reopen) (case='final-search-all-enter')",
+      "FAIL: test_approved_push_scope_is_a_build_only_gate (__main__.WorkflowIsolation.test_approved_push_scope_is_a_build_only_gate)",
+      "FAIL: test_explicit_scope_and_non_executable_default (__main__.WorkflowIsolation.test_explicit_scope_and_non_executable_default)",
+      "FAIL: test_feature_has_no_shutdown_entrypoint_or_fixture (__main__.WorkflowIsolation.test_feature_has_no_shutdown_entrypoint_or_fixture)",
+      "FAIL: test_independent_jobs_and_authorized_build_trigger (__main__.WorkflowIsolation.test_independent_jobs_and_authorized_build_trigger) (workflow='infinity-saved-navigation-android.yml')",
+      "FAIL: test_independent_jobs_and_authorized_build_trigger (__main__.WorkflowIsolation.test_independent_jobs_and_authorized_build_trigger) (workflow='infinity-shutdown-verification.yml')",
+      "FAIL: test_independent_jobs_and_authorized_build_trigger (__main__.WorkflowIsolation.test_independent_jobs_and_authorized_build_trigger)"
+    ],
+    "same_failing_cases": true
+  },
+  "selections": {
+    "feature": {
+      "new_options": [
+        "infinity529-combined-install-over"
+      ],
+      "old_choices_unchanged": 49,
+      "only_job": "infinity529-combined-install-over"
+    },
+    "scenario": {
+      "new_options": [
+        "combined-529",
+        "combined-529-closed",
+        "combined-529-duplicate",
+        "combined-529-nested"
+      ],
+      "old_choices_unchanged": 14,
+      "only_job": "infinity529-lock-exit"
+    }
+  }
+}

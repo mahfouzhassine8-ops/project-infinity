@@ -1,0 +1,62 @@
+{
+  "artifact": {
+    "digest": "sha256:37e51cdff16db8350edc3e3e6d9165f593bf1d4d45831aa60fd1c118bd4eea1d",
+    "id": 16735647594,
+    "name": "Infinity529-Combined-Android17-49254891282-EVIDENCE",
+    "size_in_bytes": 755
+  },
+  "job": 151533936203,
+  "job_conclusion": "success",
+  "receipt": {
+    "active_module_files": [
+      "plugin.py",
+      "infinity_search.py",
+      "NAVIGATION-CONTRACTS.json",
+      "addon.xml"
+    ],
+    "android_api": 37,
+    "baseline": {
+      "dataDir": "/data/user/0/com.projectinfinity.kodi",
+      "firstInstallTime": "2026-12-14 09:33:30",
+      "uid": "10234",
+      "versionCode": "2103529"
+    },
+    "boot": {
+      "complete": true,
+      "engine_pid": 4634,
+      "installed_module_sha256": "8eaa8fb2e5128aaec09082db2465629b90267acb020c8e6fb03391c237552167",
+      "launch_ok": true,
+      "manifest_matched": true,
+      "manifest_readable": true,
+      "observed_module_sha256": "8eaa8fb2e5128aaec09082db2465629b90267acb020c8e6fb03391c237552167",
+      "process_observed": true,
+      "startup_trace": {
+        "addon": "script.infinity.commandcenter",
+        "bookkeeping_done_us": 161284395,
+        "create_us": 160833718,
+        "invoker": 0,
+        "returned_us": 161284324,
+        "tid": 4769
+      },
+      "trace_seen": true
+    },
+    "candidate": {
+      "dataDir": "/data/user/0/com.projectinfinity.kodi",
+      "firstInstallTime": "2026-12-14 09:33:30",
+      "uid": "10234",
+      "versionCode": "2103531"
+    },
+    "owner_profile_used": false,
+    "physical_acceptance": false,
+    "recovery": {
+      "dataDir": "/data/user/0/com.projectinfinity.kodi",
+      "firstInstallTime": "2026-12-14 09:33:30",
+      "uid": "10234",
+      "versionCode": "2103532"
+    },
+    "shutdown": "NOT_SELECTED",
+    "status": "PASS_ANDROID_17_INSTALL_OVER_AND_QA_MODULE_ACTIVATION"
+  },
+  "run": 49254891282,
+  "source": "2aae1b7f50bd839438690355f9e64cecbe8e1f51"
+}
