@@ -1,0 +1,27 @@
+{
+  "before": [
+    "early module_id=-1 stop=0 blocked=2",
+    "late module_id=-1 stop=0 blocked=2",
+    "direct module_id=22 stop=1 blocked=0 ready=1"
+  ],
+  "after": [
+    "early module_id=-1 stop=1 blocked=0 ready=1",
+    "late module_id=-1 stop=1 blocked=0 ready=1",
+    "direct module_id=22 stop=1 blocked=0 ready=1",
+    "duplicate module_id=-1 stop=1 blocked=1 ready=0",
+    "buffer module_id=-1 stop=1 blocked=1 ready=0",
+    "sqlite module_id=-1 stop=1 blocked=3"
+  ],
+  "runtime": "CPython 3.11.7 host; Kodi Monitor.cpp and Event.cpp with Android checkpoint code selected",
+  "selection": "SCOPE.md",
+  "isolated_settings_bytes_equal": true,
+  "other_interpreter_unsignaled": true,
+  "ordinary_abort_unchanged": true,
+  "source_count": 9419,
+  "unchanged": 9416,
+  "changed": 3,
+  "applied_map": "876d4ff93594062e99d73bcb698bec733600c695460e2f381d3debf4c3d62800",
+  "android_arm64": "not run",
+  "physical_acceptance": false,
+  "apk_created": false
+}

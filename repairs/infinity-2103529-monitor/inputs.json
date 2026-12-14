@@ -1,0 +1,23 @@
+{
+  "apk_sha256": "570efa4143e797bca9395c1f5e3c8122a0e01f933a4c219afc8e0b18eee509c2",
+  "baseline": 2103529,
+  "baseline_map": "6b06679d2697bde56b0fb03860b5537fe542ccdeb590ec1e648012bc6ddbb579",
+  "engine": "5ecb5d6be711d4a3f42a1ab9ad20c2dc1237ccd221c64539e222652f312ed57f",
+  "map": "876d4ff93594062e99d73bcb698bec733600c695460e2f381d3debf4c3d62800",
+  "native": {
+    "xbmc/interfaces/python/LanguageHook.h": {
+      "after": "aa8d846d55fa535e6545d4dbad25a2f847169b1c8b4433802862d2c4bea6e8ae",
+      "before": "61138622db4d1a70618dc435422bc8e7a4dbd4f1c32e3f92b4520aa151640c33"
+    },
+    "xbmc/interfaces/python/PythonInvoker.cpp": {
+      "after": "75f2406c596a5f45c9493f53cdb1305b244a8943e572e34641611c6af44c4583",
+      "before": "8fb03b3e4d334f102f3ec4f9e0e82666ea0cfacaa1989813e806474e96b252e5"
+    },
+    "xbmc/interfaces/python/XBPython.cpp": {
+      "after": "dfcab4c5a35b221d757fc93942f1232019e458192714af2b4aac0f7188a7baca",
+      "before": "98a43016373baae31524a22447acff9d3abbfd7ef9129c226c5ccac6f070c15f"
+    }
+  },
+  "patch": "85fc662ce20064aac4d5e0dd10f12936daf01c40fc8a92f9e5a2287dcfda37cc",
+  "source": "9d1a5f35ae84ae8758c17f8a750f67cd7829338c"
+}

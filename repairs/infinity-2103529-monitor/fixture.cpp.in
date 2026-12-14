@@ -1,0 +1,199 @@
+// Embedded CPython, production observer and source-derived monitor integration.
+@host_includes@
+// Compile the actual hook class, monitor constructor, abort event, wait and
+// destruction code. Stand in for Kodi's GUI, service broker and logger.
+#define TARGET_ANDROID 1
+#define TARGET_POSIX 1
+#include "interfaces/python/LanguageHook.h"
+#include "interfaces/legacy/Monitor.h"
+#include "platform/posix/threads/RecursiveMutex.cpp"
+#include "threads/Event.cpp"
+#include "interfaces/legacy/LanguageHook.cpp"
+#include "interfaces/legacy/AddonClass.cpp"
+#include "interfaces/legacy/AddonCallback.cpp"
+#include "interfaces/legacy/Monitor.cpp"
+#define LOCK_AND_COPY(TYPE, NAME, DATA) TYPE NAME(DATA)
+#define CHECK_FOR_ENTRY(LIST, ITEM) true
+struct ILanguageInvoker { long id; long GetId() const {return id;} };
+namespace InfinityAndroidCheckpoint {
+static bool active=false;
+bool IsActive(){return active;}
+}
+using Hook=XBMCAddon::Python::PythonLanguageHook;
+using Monitor=XBMCAddon::xbmc::Monitor;
+struct MonitorCallbackList : std::vector<Monitor*>, CCriticalSection {
+  bool hadSomethingRemoved=false;
+};
+struct XBPython {
+  MonitorCallbackList m_vecMonitorCallbackList;
+  std::set<long> m_checkpointAbortedInvokerIds;
+  bool IsShutdownRequested(){return false;}
+  void RegisterPythonMonitorCallBack(Monitor*);
+  void UnregisterPythonMonitorCallBack(Monitor*);
+  void NotifyScriptAborting(ILanguageInvoker*);
+};
+@checkpoint_owner@
+@register@
+@unregister@
+@notify@
+static XBPython xp;
+namespace XBMCAddon {
+String emptyString;
+namespace Python {
+@get_invoker@
+PythonLanguageHook::~PythonLanguageHook()=default;
+static thread_local PyThreadState* saved;
+void PythonLanguageHook::DelayedCallOpen(){saved=PyEval_SaveThread();}
+void PythonLanguageHook::DelayedCallClose(){PyEval_RestoreThread(saved);saved=nullptr;}
+void PythonLanguageHook::MakePendingCalls(){}
+CallbackHandler* PythonLanguageHook::GetCallbackHandler(){return nullptr;}
+String PythonLanguageHook::GetAddonId(){return "";}
+String PythonLanguageHook::GetAddonVersion(){return "";}
+void PythonLanguageHook::RegisterPlayerCallback(IPlayerCallback*){}
+void PythonLanguageHook::UnregisterPlayerCallback(IPlayerCallback*){}
+void PythonLanguageHook::RegisterMonitorCallback(Monitor* m){xp.RegisterPythonMonitorCallBack(m);}
+void PythonLanguageHook::UnregisterMonitorCallback(Monitor* m){xp.UnregisterPythonMonitorCallBack(m);}
+bool PythonLanguageHook::WaitForEvent(CEvent&,unsigned int){abort();}
+}
+}
+static ILanguageInvoker worker{22};
+static Hook* owner;
+static PyThreadState* peerState;
+static bool late, signaled;
+static long registered;
+static std::string parent;
+static void sendExit() {
+  assert(L::BeginWriteProtection(73,{parent},{}));
+  InfinityAndroidCheckpoint::active=true;
+  xp.NotifyScriptAborting(&worker);
+}
+static std::unique_ptr<Monitor> create(Hook* hook) {
+  XBMCAddon::SetLanguageHookGuard scope(hook);
+  return std::make_unique<Monitor>();
+}
+static PyObject* observe(PyObject*,PyObject*) {
+  auto* caller=PyThreadState_Swap(peerState);
+  Hook* other=new Hook(peerState->interp);
+  @bind_other@
+  // Register two other monitors with no ID in a different interpreter. Neither
+  // a different invoker nor a global hook may receive this stop request.
+  auto peer=create(other);
+  auto unknown=create(new Hook(nullptr));
+  PyThreadState_Swap(caller);
+  if(late)sendExit();
+  auto monitor=create(owner);
+  registered=monitor->GetInvokerId();
+  if(!late){
+    std::thread shutdown([]{
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+      sendExit();
+    });
+    signaled=monitor->waitForAbort(0.5);
+    shutdown.join();
+  }else signaled=monitor->abortRequested();
+  assert(!peer->abortRequested() && !unknown->abortRequested());
+  assert(monitor->abortRequested()==signaled);
+  // A normal per-invoker stop still uses the original Kodi module ID.
+  InfinityAndroidCheckpoint::active=false;
+  if(registered==-1){
+    auto second=create(owner);
+    xp.NotifyScriptAborting(&worker);
+    assert(!second->abortRequested());
+  }
+  return PyBool_FromLong(signaled);
+}
+static PyMethodDef callback={"register_monitor",observe,METH_NOARGS,nullptr};
+@host_setup@
+  constexpr bool patched=@patched@;
+  char cwd[4096]; assert(getcwd(cwd,sizeof(cwd)));
+  parent=std::string(cwd)+"/profile";
+  late=mode=="late";
+  peerState=main;
+  owner=new Hook(interp);
+  @bind@
+  PyObject* builtins=PyEval_GetBuiltins();
+  auto* call=PyCFunction_New(&callback,nullptr);
+  assert(call && PyDict_SetItemString(builtins,"register_monitor",call)==0); Py_DECREF(call);
+  auto* mainDict=PyModule_GetDict(PyImport_AddModule("__main__"));
+  auto* m=PyUnicode_FromString(mode.c_str());
+  assert(m && PyDict_SetItemString(mainDict,"mode",m)==0);Py_DECREF(m);
+  // Let a missed event keep the generator suspended as on the Fold.
+  // Never simulate retirement to get out of that state.
+  run(R"PY(
+import runpy,sys
+__xbmcinvokerid__=22
+sys.path.insert(0,os.getcwd())
+def background():
+    with locked(service,True):
+        with locked(settings): pass
+        if mode=="duplicate":
+            global held
+            # Replace the earlier closed record by a lock with a live duplicate.
+            fd=os.open(settings,os.O_RDWR)
+            fcntl.flock(fd,fcntl.LOCK_EX)
+            held=os.dup(fd)
+            os.close(fd)
+        if mode=="sqlite":
+            import sqlite3
+            global conn
+            conn=sqlite3.connect(base+"test.db")
+            conn.execute("create table t(x)")
+            conn.execute("insert into t values(1)")
+            assert conn.in_transaction
+        if mode=="direct":
+            observed=register_monitor()
+        else:
+            observed=runpy.run_path("startup.py",run_name="__main__")["observed"]
+        assert __xbmcinvokerid__==22
+        if not observed:
+            yield 'waiting'
+runner=background()
+outcome=next(runner,'stopped')
+)PY");
+  assert(registered==(mode=="direct"?22:-1));
+  assert(signaled==(patched || mode=="direct"));
+  std::cout<<mode<<" module_id="<<registered<<" stop="<<signaled;
+  assert(L::CloseParticipantWrites(73));
+  assert(B::Begin(73));
+  if(!signaled || mode=="sqlite"){
+    auto proof=L::EssentialWrites();
+    auto snapshot=B::GetSnapshot();
+    std::cout<<" blocked="<<snapshot.protectedResourceBlockers<<std::endl;
+    assert(!snapshot.Ready() && !L::SealEssentialWrites(73));
+    if(mode!="sqlite"){
+      assert(snapshot.protectedResourceBlockers==2 && proof.blockers.size()==2);
+      bool live=false,closed=false;
+      for(auto& why:proof.blockers){
+        if(why.find("flock:closed:22:")!=std::string::npos && why.find("embedded-settings.lock")!=std::string::npos)closed=true;
+        if(why.find("flock:closed:")==std::string::npos && why.find("embedded-service.lock")!=std::string::npos)live=true;
+      }
+      assert(live && closed);
+    } else {
+      bool sql=false;
+      for(auto& why:proof.blockers)if(why.find("sqlite")!=std::string::npos)sql=true;
+      assert(sql);
+    }
+    return 0;
+  }
+  int held=-1;
+  if(mode=="duplicate")held=PyLong_AsLong(PyDict_GetItemString(mainDict,"held"));
+  assert(!B::GetSnapshot().Ready());
+  InfinityPythonPersistence::Finish(ctx,sub);
+  assert(ctx->finalized);
+  Py_EndInterpreter(sub);
+  PyThreadState_Swap(main);
+  InfinityPythonPersistence::End(ctx,interp);
+  assert(L::TakeInterpreterRetirement(22));
+  assert(!L::TakeInterpreterRetirement(22));
+  if(mode=="buffer")L::SetProtectedBuffer(22,"dirty",{parent+"/settings.xml"},true);
+  auto snap=B::GetSnapshot();
+  std::cout<<" blocked="<<snap.protectedResourceBlockers<<" ready="<<snap.Ready()<<std::endl;
+  if(mode=="duplicate" || mode=="buffer"){
+    assert(!snap.Ready() && !L::SealEssentialWrites(73) && !L::EssentialWritesAuthorized(73));
+    if(mode=="buffer")return 0;
+    assert(held>=0 && close(held)==0);
+  }
+  assert(B::GetSnapshot().Ready() && L::EssentialWrites().blockers.empty());
+  assert(B::Seal(73) && L::SealEssentialWrites(73) && L::EssentialWritesAuthorized(73));
+  assert(xp.m_vecMonitorCallbackList.empty());
+}

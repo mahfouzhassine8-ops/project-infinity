@@ -1,0 +1,70 @@
+--- a/xbmc/interfaces/python/LanguageHook.h
++++ b/xbmc/interfaces/python/LanguageHook.h
+@@ -41,6 +41,12 @@
+
+       inline explicit PythonLanguageHook(PyInterpreterState* interp) : m_interp(interp)  {  }
+       ~PythonLanguageHook() override;
++
++#if defined(TARGET_ANDROID)
++      // Set once, before RegisterMe publishes this interpreter's hook.
++      // No Python module or thread-local state is needed at checkpoint time.
++      long m_checkpointOwner{-1};
++#endif
+
+       void DelayedCallOpen() override;
+       void DelayedCallClose() override;
+--- a/xbmc/interfaces/python/PythonInvoker.cpp
++++ b/xbmc/interfaces/python/PythonInvoker.cpp
+@@ -380,6 +380,9 @@
+   if (newInterp)
+   {
+     m_languageHook = new XBMCAddon::Python::PythonLanguageHook(l_threadState->interp);
++#if defined(TARGET_ANDROID)
++    m_languageHook->m_checkpointOwner = GetId();
++#endif
+     m_languageHook->RegisterMe();
+
+ #if defined(TARGET_ANDROID)
+--- a/xbmc/interfaces/python/XBPython.cpp
++++ b/xbmc/interfaces/python/XBPython.cpp
+@@ -307,6 +307,22 @@
+   }
+ }
+
++#if defined(TARGET_ANDROID)
++static long CheckpointMonitorOwner(XBMCAddon::xbmc::Monitor* monitor)
++{
++  const long id = monitor->GetInvokerId();
++  if (id != -1)
++    return id;
++
++  // runpy.run_path(..., run_name="__main__") temporarily hides the
++  // invoker ID. The monitor retains its original hook until unregistration.
++  // Never broadcast to unknown monitors or call Python under the list lock.
++  const auto* hook = dynamic_cast<const XBMCAddon::Python::PythonLanguageHook*>(
++      monitor->GetLanguageHook());
++  return hook ? hook->m_checkpointOwner : -1;
++}
++#endif
++
+ void XBPython::RegisterPythonMonitorCallBack(XBMCAddon::xbmc::Monitor* pCallback)
+ {
+   XBMC_TRACE;
+@@ -316,7 +332,7 @@
+   if (IsShutdownRequested()
+ #if defined(TARGET_ANDROID)
+       || (InfinityAndroidCheckpoint::IsActive() &&
+-          m_checkpointAbortedInvokerIds.count(pCallback->GetInvokerId()) != 0)
++          m_checkpointAbortedInvokerIds.count(CheckpointMonitorOwner(pCallback)) != 0)
+ #endif
+       )
+     pCallback->AbortNotify();
+@@ -640,7 +656,7 @@
+     std::unique_lock<CCriticalSection> lock(m_vecMonitorCallbackList);
+     m_checkpointAbortedInvokerIds.insert(invokerId);
+     for (auto* monitor : m_vecMonitorCallbackList)
+-      if (monitor->GetInvokerId() == invokerId)
++      if (CheckpointMonitorOwner(monitor) == invokerId)
+         monitor->AbortNotify();
+     return;
+   }
