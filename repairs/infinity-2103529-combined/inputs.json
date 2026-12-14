@@ -1,0 +1,50 @@
+{
+  "baseline": {
+    "APK_sha256": "570efa4143e797bca9395c1f5e3c8122a0e01f933a4c219afc8e0b18eee509c2",
+    "digest": "sha256:e274ee2ba5428cc8d65441052f219e118b504c299e5406c568bfd316ca86aee1",
+    "id": 16715253172,
+    "name": "Infinity527-Retirement-OriginalSigned-49207925150-QA",
+    "run": 49207925150,
+    "size_in_bytes": 330996281,
+    "source": "169d3029e73117040bb244ee79786ce183e57c62",
+    "versionCode": 2103529,
+    "workflow_id": 397702717
+  },
+  "baseline_map": "6b06679d2697bde56b0fb03860b5537fe542ccdeb590ec1e648012bc6ddbb579",
+  "engine": "5ecb5d6be711d4a3f42a1ab9ad20c2dc1237ccd221c64539e222652f312ed57f",
+  "map": "d5d0992959e58a920d392decb677fb0bf393adf93b35c044bb1b152473cd678b",
+  "mode": "arm64-only-no-installer",
+  "native": {
+    "xbmc/interfaces/python/LanguageHook.h": {
+      "after": "aa8d846d55fa535e6545d4dbad25a2f847169b1c8b4433802862d2c4bea6e8ae",
+      "before": "61138622db4d1a70618dc435422bc8e7a4dbd4f1c32e3f92b4520aa151640c33"
+    },
+    "xbmc/interfaces/python/PythonInvoker.cpp": {
+      "after": "75f2406c596a5f45c9493f53cdb1305b244a8943e572e34641611c6af44c4583",
+      "before": "8fb03b3e4d334f102f3ec4f9e0e82666ea0cfacaa1989813e806474e96b252e5"
+    },
+    "xbmc/interfaces/python/XBPython.cpp": {
+      "after": "dfcab4c5a35b221d757fc93942f1232019e458192714af2b4aac0f7188a7baca",
+      "before": "98a43016373baae31524a22447acff9d3abbfd7ef9129c226c5ccac6f070c15f"
+    },
+    "xbmc/platform/android/activity/InfinityProtectedWrites.h": {
+      "after": "563ae1a1e50dc03ddb3e1101121b741bc2614bb1c5b0d309f77ffb230f0cbceb",
+      "before": "47c2a712ac630dd9cf8a5b48faaac4eafb1082aae7be193870b2a474df94474d"
+    },
+    "xbmc/platform/android/activity/InfinityScriptPersistence.h": {
+      "after": "7a720a4006acfe1b806f9682f6b86918daef81d9e247bf3229d2e67cc05dc02d",
+      "before": "4795e1db53ee08e5676260b202bc05f0fe20083c49cd6942eb575e30a3562e5d"
+    }
+  },
+  "python": {
+    "Python/ceval.c": {
+      "after": "a5b09f3471e420608b620e7729e3a98233f4fab9063fba25a23f4d4c44ec6e05",
+      "before": "a51d174a7ea36faac6955765a71c7c3e734eec3dc5012fb0bc0b5be25f079fcd"
+    },
+    "Python/import.c": {
+      "after": "8fa0c6333d4723ec4ae47237fcefd350111cf83bf0f1563dfca99dc51c55781a",
+      "before": "ea97f61e16b2ca6676d9bfa25e2b3604030b84d610911efe0f79681d10017875"
+    }
+  },
+  "python_sha512": "11e06f2ffe1f66888cb5b4e9f607de815294d6863a77eda6ec6d7c724ef158df9f51881f4a956d4a6fa973c2fb6fd031d495e3496e9b0bb53793fb1cc8434c63"
+}

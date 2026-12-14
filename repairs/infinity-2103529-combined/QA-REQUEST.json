@@ -1,0 +1,41 @@
+{
+  "engine": {
+    "digest": "sha256:5e001a701ba72669d2fcfe72aba2be4db80076c5916be8d6a74fc963f348bed0",
+    "id": 16733898429,
+    "name": "Infinity529-Combined-ARM64-49247787134-NO-INSTALLER",
+    "run": 49247787134,
+    "size_in_bytes": 202966299,
+    "source": "b9dd3a70aff57bd348c60b120e25663797a7fb44",
+    "workflow_id": 453193314
+  },
+  "foundation": "570efa4143e797bca9395c1f5e3c8122a0e01f933a4c219afc8e0b18eee509c2",
+  "inputs": {
+    ".github/workflows/infinity-combined-release.yml": "6e64b7a0df1cd882b290de2456c2ec0d2aeadc8465e77823f917cc3d039aff32",
+    "repairs/dual-experience-isolation-2103420/signer_policy.py": "ee7e23d29858cc40d2a8e15e3b77f2d2299609b0eb2c7bde3b26647a549442bb",
+    "repairs/infinity-2103518-empty-shell-20261119/mutex_qa_release.py": "5802c56bded371e3523d1de4ca6ae15f969af088afe32feb29b0c6237efbbca0",
+    "repairs/infinity-2103527-retirement/QA-REQUEST.json": "255766814963675154e6e8f43b542bdda60643b0f17df12a0a267ec9065131a2",
+    "repairs/infinity-2103529-combined/ARM64-REQUEST.json": "db3ac8ac43ab9f6116c582d07b86a95d5be18c0c431dc77d51344470ad74eede",
+    "repairs/infinity-2103529-combined/SCOPE.md": "bc788d625008f09a6934068aec741efac27229cd927f94c816732bc51a2c1701",
+    "repairs/infinity-2103529-combined/baseline.json": "e20f516a086219701e9a8f943a2b77845339515fd978bbe558e6e12035bda51d",
+    "repairs/infinity-2103529-combined/host-results.json": "6ffbb273d4006ec89789a602dae248943242cfa602fac15c8c1f2457fd3c9eb4",
+    "repairs/infinity-2103529-combined/inputs.json": "41d513343eb615908e7688843c1f8b043e18074c0e2f94b90a436dd0e36243c4",
+    "repairs/infinity-2103529-combined/linked-stage.json": "4d158eb04c6d4aeb14c3d7d84ddd74d8e69e4fb1498d2d40a50942d0442901db",
+    "repairs/infinity-2103529-combined/native.patch": "2922ff4a65b56f2942d0af03350242640e270029422c5c0df5b60e8fdd305f91",
+    "repairs/infinity-2103529-combined/package_qa.py": "2efc793d831a1794e50d1f97d174a5fefc287fdc1fe6081e7e29d7b2115195e1",
+    "repairs/infinity-2103529-combined/retained-python.json": "559ca74272a8fa33e5983340210913c4c1de6948813de7998d2416934927d422"
+  },
+  "owner_acceptance": false,
+  "owners": {
+    "digest": "sha256:1276d54a45fddc0a032915f75ec2d6db5f3c5aad33527459804f2c56e9e8b28b",
+    "id": 16715248267,
+    "name": "Infinity527-Retirement-Prepared-49207034550",
+    "run": 49207034550,
+    "size_in_bytes": 1320668082,
+    "source": "4f0182651b70dd17524198e0d1ae114d5439d17f",
+    "workflow_id": 397702717
+  },
+  "versions": [
+    2103531,
+    2103532
+  ]
+}

@@ -10,7 +10,7 @@ on:
         type: choice
         required: true
         default: final-combined
-        options: [prepare-fastqa500, sign-fastqa500, final-combined, prepare-preview451, prepare-kodi452, prepare-kodi453, prepare-ui454-455, prepare-controlled456-457, review-controlled456-457, prepare-browser458-459, review-browser458-459, prepare-six460-461, review-six460-461, package-nine-quick-updates, verify-nine-update-recovery, prepare-nine-native462-463, package-umbrella-pov-462, verify-three-native, prepare-three, sign-three, watchlist-verify-native, prepare-watchlist, sign-watchlist, publish-watchlist, prepare-tracking-modules, prepare-tracking-release, sign-tracking, verify-network-native, prepare-network-modules, prepare-network-release, sign-network, sign-performance, sign-startup-internal-qa, sign-core-outcomes-qa, prepare-core-forward-recovery, sign-core-forward-recovery, prepare-essential-repair, sign-essential-repair, prepare-essential-recovery, sign-essential-recovery, prepare-movies-cast-modules, prepare-movies-cast-release, review-movies-cast-release, sign-movies-cast, prepare-cast-final, review-cast-final, sign-cast-final, prepare-cast-repair90, review-cast-repair90, sign-cast-repair90, prepare-cast-repair92, review-cast-repair92, sign-cast-repair92, prepare-cast-mkv94, review-cast-mkv94, sign-cast-mkv94, prepare-cast96-dolby, review-cast96-dolby, sign-cast96-dolby, prepare-cast98-hls, review-cast98-hls, sign-cast98-hls, prepare-six502-qa, sign-six502-qa, prepare-cast504-audio, sign-cast504-audio, prepare-cast506-hardware, sign-cast506-hardware, prepare-cast508-reader, sign-cast508-reader, prepare-cast510-dual, sign-cast510-dual, prepare-cast512-reliability, sign-cast512-reliability, prepare-514-scoped-qa, sign-514-scoped-qa, prepare-518-mutex-qa, sign-518-mutex-qa, prepare-520-quick, sign-520-quick, prepare-521-startup, sign-521-startup, prepare-523-update, sign-523-update, prepare-525-locks, sign-525-locks, prepare-527-retirement, sign-527-retirement]
+        options: [prepare-fastqa500, sign-fastqa500, final-combined, prepare-preview451, prepare-kodi452, prepare-kodi453, prepare-ui454-455, prepare-controlled456-457, review-controlled456-457, prepare-browser458-459, review-browser458-459, prepare-six460-461, review-six460-461, package-nine-quick-updates, verify-nine-update-recovery, prepare-nine-native462-463, package-umbrella-pov-462, verify-three-native, prepare-three, sign-three, watchlist-verify-native, prepare-watchlist, sign-watchlist, publish-watchlist, prepare-tracking-modules, prepare-tracking-release, sign-tracking, verify-network-native, prepare-network-modules, prepare-network-release, sign-network, sign-performance, sign-startup-internal-qa, sign-core-outcomes-qa, prepare-core-forward-recovery, sign-core-forward-recovery, prepare-essential-repair, sign-essential-repair, prepare-essential-recovery, sign-essential-recovery, prepare-movies-cast-modules, prepare-movies-cast-release, review-movies-cast-release, sign-movies-cast, prepare-cast-final, review-cast-final, sign-cast-final, prepare-cast-repair90, review-cast-repair90, sign-cast-repair90, prepare-cast-repair92, review-cast-repair92, sign-cast-repair92, prepare-cast-mkv94, review-cast-mkv94, sign-cast-mkv94, prepare-cast96-dolby, review-cast96-dolby, sign-cast96-dolby, prepare-cast98-hls, review-cast98-hls, sign-cast98-hls, prepare-six502-qa, sign-six502-qa, prepare-cast504-audio, sign-cast504-audio, prepare-cast506-hardware, sign-cast506-hardware, prepare-cast508-reader, sign-cast508-reader, prepare-cast510-dual, sign-cast510-dual, prepare-cast512-reliability, sign-cast512-reliability, prepare-514-scoped-qa, sign-514-scoped-qa, prepare-518-mutex-qa, sign-518-mutex-qa, prepare-520-quick, sign-520-quick, prepare-521-startup, sign-521-startup, prepare-523-update, sign-523-update, prepare-525-locks, sign-525-locks, prepare-527-retirement, sign-527-retirement, prepare-529-combined, sign-529-combined]
       prepared_run:
         description: Completed official controlled preparation run for read-only authority review
         type: string
@@ -5421,5 +5421,77 @@ jobs:
             retire527-signed/BUILD-RECEIPT.json
             retire527-signed/PRESERVATION.json
             retire527-signed/SIGNATURE.txt
+          if-no-files-found: error
+          retention-days: 90
+  infinity529-combined-qa:
+    name: 529-based cooperative shutdown QA and forward recovery using the existing original signer
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'mahfouzhassine8-ops/project-infinity' && github.ref == 'refs/heads/work/infinity-2103460-nine-corrections-20261106' && (inputs.operation == 'prepare-529-combined' || inputs.operation == 'sign-529-combined')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    env:
+      GH_TOKEN: '${{ github.token }}'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {fetch-depth: 0, persist-credentials: false, show-progress: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with: {distribution: temurin, java-version: '21'}
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with: {packages: 'build-tools;35.0.0', log-accepted-android-sdk-licenses: false}
+      - name: Key-free assembly, native link receipts and exact 2103529 preservation
+        if: inputs.operation == 'prepare-529-combined'
+        run: python repairs/infinity-2103529-combined/package_qa.py prepare
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: inputs.operation == 'prepare-529-combined'
+        with:
+          name: 'Infinity529-Combined-Prepared-${{ github.run_id }}'
+          path: combined529-prepared/
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 90
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: inputs.operation == 'prepare-529-combined'
+        with:
+          name: 'Infinity529-Combined-Preparation-Evidence-${{ github.run_id }}'
+          path: |
+            combined529-prepared/*/AUTHORITY-PROPOSAL.json
+            combined529-prepared/*/PRESERVATION.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Verify the existing single original signing route
+        if: inputs.operation == 'sign-529-combined'
+        run: python repairs/dual-experience-isolation-2103420/signer_policy.py check --out SIGNER-ROUTES.json
+      - name: Select the exact registered QA or forward recovery payload
+        if: inputs.operation == 'sign-529-combined'
+        id: selected
+        run: python repairs/infinity-2103529-combined/package_qa.py select
+      - name: Unchanged original APK signer, package identity and payload guard
+        if: inputs.operation == 'sign-529-combined'
+        env:
+          INFINITY_KEYSTORE_B64: ${{ secrets.INFINITY_KEYSTORE_B64 }}
+          INFINITY_STORE_PASSWORD: ${{ secrets.INFINITY_STORE_PASSWORD }}
+          INFINITY_KEY_PASSWORD: ${{ secrets.INFINITY_KEY_PASSWORD }}
+          INFINITY_KEY_ALIAS: ${{ secrets.INFINITY_KEY_ALIAS }}
+        run: python repairs/dual-experience-isolation-2103420/assemble.py sign --apk '${{ steps.selected.outputs.apk }}' --jars movies-cast-original-dex-tools --work signer-dex --repository . --expected-head "$GITHUB_SHA" --expected-generation '${{ steps.selected.outputs.generation }}' --sdk "$ANDROID_HOME/build-tools/35.0.0" --out combined529-signed
+      - name: Verify original certificate and every signed member against 2103529 and staging
+        if: inputs.operation == 'sign-529-combined'
+        run: python repairs/infinity-2103529-combined/package_qa.py verify
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: inputs.operation == 'sign-529-combined'
+        with:
+          name: 'Infinity529-Combined-OriginalSigned-${{ github.run_id }}-${{ steps.selected.outputs.kind }}'
+          path: combined529-signed/
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: inputs.operation == 'sign-529-combined'
+        with:
+          name: 'Infinity529-Combined-Signed-Evidence-${{ github.run_id }}'
+          path: |
+            combined529-signed/BUILD-RECEIPT.json
+            combined529-signed/PRESERVATION.json
+            combined529-signed/SIGNATURE.txt
           if-no-files-found: error
           retention-days: 90
