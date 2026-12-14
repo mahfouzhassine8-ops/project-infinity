@@ -168,7 +168,7 @@
    DIR* directory = ::opendir("/proc/self/fd");
    if (!directory) return;
    std::set<std::string> live;
-+  std::set<uint64_t> restricted;
++  std::set<std::string> restricted;
    bool complete = false;
    for (size_t n = 0; n < 8192; ++n)
    {
@@ -185,7 +185,7 @@
 +      const uint64_t inode = FlockInfoInode(static_cast<int>(fd));
 +      if (!inode) break;
 +      // No device ID here. Any equal inode, even on another mount, blocks.
-+      restricted.insert(inode);
++      restricted.insert(std::to_string(inode));
 +      continue;
 +    }
      if (S_ISREG(st.st_mode)) live.insert(LockObject(st));
@@ -195,7 +195,7 @@
          !s.writers.count(r.writer) && r.paths.size() == 1 &&
          ::lstat(r.paths.front().c_str(), &named) == 0 && S_ISREG(named.st_mode) &&
          named.st_nlink == 1 && !live.count(LockObject(named)) &&
-+        (restricted.empty() || (r.flockInodeVerified && !restricted.count(named.st_ino))) &&
++        (restricted.empty() || (r.flockInodeVerified && !restricted.count(std::to_string(named.st_ino)))) &&
          it->first == "flock:retired:" + std::to_string(r.writer) + ":" + LockObject(named))
        it = p.transactions.erase(it);
      else

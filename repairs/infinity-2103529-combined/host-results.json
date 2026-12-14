@@ -1,4 +1,19 @@
 {
+  "abi_retry": {
+    "change": "Use the existing string set with lossless decimal inode values for both insertion and lookup.",
+    "excluded_run": 49243691898,
+    "prior_binary_eligible": false,
+    "rechecked": [
+      "candidate",
+      "embedded"
+    ],
+    "unexpected_export": [
+      "_ZNKSt6__ndk16__treeImNS_4lessImEENS_9allocatorImEEE14__count_uniqueImEEmRKT_",
+      "FUNC",
+      "WEAK",
+      "DEFAULT"
+    ]
+  },
   "combined": {
     "android_candidate_run": false,
     "apk_created": false,
@@ -77,5 +92,5 @@
     "unchanged": 9416
   },
   "physical_acceptance": false,
-  "staged_map": "30bbef462814a0b6df9619ea9f3fc54df2bf73a3b25bf582545ce19a29ff1b39"
+  "staged_map": "d5d0992959e58a920d392decb677fb0bf393adf93b35c044bb1b152473cd678b"
 }
