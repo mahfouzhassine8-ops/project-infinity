@@ -42,3 +42,19 @@ finally:
 if len(used) < 2 or (duplicate and not os.fstat(held).st_ino):
     raise RuntimeError('Invalid test descriptors')
 xbmc.log('LOCK527_TEST_DONE ' + str(len(used)) + ' ' + str(int(duplicate)), xbmc.LOGINFO)
+
+# Synthetic emulator only. Probe whether fstat on the live descriptor set
+# would be denied. Retain only counts, not descriptors or paths.
+import errno
+denied = other = total = 0
+with os.scandir('/proc/self/fd') as entries:
+    for entry in entries:
+        total += 1
+        try:
+            os.fstat(int(entry.name))
+        except OSError as e:
+            if e.errno in (errno.EACCES, errno.EPERM):
+                denied += 1
+            elif e.errno != errno.EBADF:
+                other += 1
+xbmc.log('LOCK527_FSTAT %d %d %d' % (total, denied, other), xbmc.LOGINFO)

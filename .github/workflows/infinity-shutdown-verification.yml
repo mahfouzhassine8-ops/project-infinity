@@ -19,7 +19,7 @@ on:
         required: true
         type: choice
         default: select-a-shutdown-scenario
-        options: [select-a-shutdown-scenario, safe, pending, opaque, native-opaque, lost-file, provider-pov, provider-umbrella, provider-seren, provider-future, music-523, locks-525, retirement-527]
+        options: [select-a-shutdown-scenario, safe, pending, opaque, native-opaque, lost-file, provider-pov, provider-umbrella, provider-seren, provider-future, music-523, locks-525, retirement-527, retirement-527-closed]
       close_diagnostic:
         description: Also capture the disposable safe-startup close profiler
         type: boolean
@@ -37,7 +37,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   android17:
-    if: github.event_name == 'workflow_dispatch' && inputs.scenario != 'music-523' && inputs.scenario != 'locks-525' && inputs.scenario != 'retirement-527'
+    if: github.event_name == 'workflow_dispatch' && inputs.scenario != 'music-523' && inputs.scenario != 'locks-525' && inputs.scenario != 'retirement-527' && inputs.scenario != 'retirement-527-closed'
     name: Independent shutdown ${{ inputs.scenario }}
     runs-on: ubuntu-22.04
     timeout-minutes: 150
@@ -355,13 +355,13 @@ jobs:
           retention-days: 90
   infinity527-lock-exit:
     name: Infinity 527 lock handling on Android 17 - ${{ matrix.case }}
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'mahfouzhassine8-ops/project-infinity' && github.ref == 'refs/heads/work/infinity-2103520-modernization' && inputs.scenario == 'retirement-527'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'mahfouzhassine8-ops/project-infinity' && github.ref == 'refs/heads/work/infinity-2103520-modernization' && (inputs.scenario == 'retirement-527' || inputs.scenario == 'retirement-527-closed')
     runs-on: ubuntu-22.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        case: [closed, duplicate]
+        case: ${{ fromJSON(inputs.scenario == 'retirement-527-closed' && '["closed"]' || '["closed","duplicate"]') }}
     env:
       LOCK_CASE: "${{ matrix.case }}"
       GH_TOKEN: '${{ github.token }}'

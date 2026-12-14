@@ -112,6 +112,11 @@ def boot(qa, report):
     for action in (('svc', 'power', 'stayon', 'true'), ('input', 'keyevent', 'KEYCODE_WAKEUP'),
                    ('wm', 'dismiss-keyguard')):
         adb('shell', *action)
+    if os.environ.get('LOCK_CASE'):
+        # Keep the original Command Center trace requirement on the disposable
+        # emulator. Its log ring can rotate during ARM translation and startup.
+        observe('logcat', '-b', 'main', '-G', '16M')
+        report['log_buffer'] = observe('logcat', '-b', 'main', '-g')[:220]
     with ZipFile(qa) as apk:
         payload = apk.read('assets/addons/' + startup.MANIFEST)
         require(payload.splitlines()[1] == b'package\t0.3.5.89', 'Wrong module version')

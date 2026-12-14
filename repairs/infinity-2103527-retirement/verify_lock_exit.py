@@ -35,6 +35,7 @@ def exercise(pid, report):
         until(finished, 'Embedded Python fixture execution', 60)
     finally:
         log = observe('logcat', '-d', '-v', 'raw', '--pid=' + str(pid), '-s', 'Kodi:I')
+        report['fd_checks'] = re.findall(r'LOCK527_FSTAT (\d+) (\d+) (\d+)', log)
         report['marker'] = re.findall(r'LOCK527_TEST_DONE (\d+) ([01])', log)
         if not report['marker']:
             kodi = observe('shell', 'cat', PROFILE + '/temp/kodi.log')
@@ -60,6 +61,11 @@ def run():
     try:
         _, marker = candidate(request, report)
     finally:
+        if not report.get('boot', {}).get('complete'):
+            report['launch_pid'] = observe('shell', 'pidof', PROCESS)
+            report['crash_present'] = PACKAGE in observe('logcat', '-d', '-b', 'crash')
+            report['main_log_trace_events'] = observe('logcat', '-d', '-b', 'main', '-v', 'raw',
+                                                       '-s', 'Kodi:I').count('InfinityStartupTrace stage=')
         release.save(RESULT, report)
     pid = report['boot']['engine_pid']
     release.save(RESULT, report)
