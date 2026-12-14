@@ -1,0 +1,25 @@
+{
+  "cases": [
+    "old resources=20 ready=0",
+    "closed resources=0 ready=1",
+    "active resources=1 ready=0",
+    "os-close resources=0 ready=1",
+    "duplicate resources=1 ready=0",
+    "reused resources=1 ready=0",
+    "explicit resources=0 ready=1",
+    "live resources=1 ready=0",
+    "borrowed resources=1 ready=0",
+    "ordinary resources=1 ready=0",
+    "replace resources=1 ready=0",
+    "pending resources=1 ready=0",
+    "buffer resources=1 ready=0",
+    "child resources=2 ready=0",
+    "exhausted resources=1 ready=0",
+    "sqlite resources=2 ready=0",
+    "failed-close resources=1 ready=0",
+    "unconfirmed resources=1 ready=0"
+  ],
+  "physical_acceptance": false,
+  "runtime": "CPython 3.11.7 static, production hooks and database barrier, synthetic files",
+  "staged_map": "4e8e4ac84e9ce4eb4d097e7f7db28629cc5749aba381247f8c8504d7f33559c2"
+}

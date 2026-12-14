@@ -1,0 +1,38 @@
+{
+  "baseline": {
+    "APK_sha256": "4270147e0fd56a28054395f0190f0ba6e297134a45fef31cc2f50d2d5d6cc8eb",
+    "digest": "sha256:d55a20aa686c0e4662642db4f5fd55a35e7a0056329fa9fb06f37b29fa4fa8b0",
+    "id": 16708017173,
+    "name": "Infinity523-Update-OriginalSigned-49190860143-QA",
+    "run": 49190860143,
+    "size_in_bytes": 330980774,
+    "source": "ea72b1fd85f523470caeb1123aa7387ae7444008",
+    "versionCode": 2103525,
+    "workflow_id": 397702717
+  },
+  "baseline_map": "ef7dc9682081a0733c27bd48d8bfea6cd8238a2eaea767505665293612c82173",
+  "engine": "8afb7aa38c51316f9c6f169257d2ca5fb07d22e34194c66e85fb9372f5ac421b",
+  "map": "4e8e4ac84e9ce4eb4d097e7f7db28629cc5749aba381247f8c8504d7f33559c2",
+  "mode": "arm64-only-no-installer",
+  "native": {
+    "xbmc/interfaces/python/InfinityPythonWriteHooks.h": {
+      "after": "85e50b8bce196cb5d316533c78cf0779a8b33012ed6a52c4800cca66f927039a",
+      "before": "755417f20304c2bfe6300feb3813dc7538c264ea8bf7e6d1ddba60e33034b6a1"
+    },
+    "xbmc/platform/android/activity/InfinityProtectedWrites.h": {
+      "after": "779c2abd2f956731c3eeefd027f7af81c0b928b91654de4fe785519665e4be76",
+      "before": "6c1621ff110b1a457e427d0ed17035cf372d09237aad494b5e1c08c5987a77f6"
+    }
+  },
+  "python": {
+    "Python/ceval.c": {
+      "after": "a5b09f3471e420608b620e7729e3a98233f4fab9063fba25a23f4d4c44ec6e05",
+      "before": "a51d174a7ea36faac6955765a71c7c3e734eec3dc5012fb0bc0b5be25f079fcd"
+    },
+    "Python/import.c": {
+      "after": "8fa0c6333d4723ec4ae47237fcefd350111cf83bf0f1563dfca99dc51c55781a",
+      "before": "ea97f61e16b2ca6676d9bfa25e2b3604030b84d610911efe0f79681d10017875"
+    }
+  },
+  "python_sha512": "11e06f2ffe1f66888cb5b4e9f607de815294d6863a77eda6ec6d7c724ef158df9f51881f4a956d4a6fa973c2fb6fd031d495e3496e9b0bb53793fb1cc8434c63"
+}

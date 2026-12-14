@@ -1,0 +1,175 @@
+--- a/xbmc/interfaces/python/InfinityPythonWriteHooks.h
++++ b/xbmc/interfaces/python/InfinityPythonWriteHooks.h
+@@ -451,7 +451,13 @@
+     Ledger::protectedWriteToken = m_token;
+     if (m_context) ++m_context->nativeProtectionDepth[PyThreadState_Get()];
+     if (m_context && kind == EXTENSION_CREATE) ++m_context->nativeExtensionDepth[PyThreadState_Get()];
+-    if (kind == OS_CLOSE || kind == RAW_CLOSE) Ledger::InvalidateDescriptor(m_descriptor, m_token);
++    if (kind == OS_CLOSE || kind == RAW_CLOSE)
++    {
++      // The buffer key is no longer used after namespace validation on these
++      // two primitives. Bind the native close lease before releasing the GIL.
++      m_key = Ledger::ClosingFlock(m_descriptor);
++      Ledger::InvalidateDescriptor(m_descriptor, m_token);
++    }
+     if (kind == OS_CLOSERANGE)
+     {
+       auto* first = args.At(0,"fd_low"); auto* last = args.At(1,"fd_high");
+@@ -497,11 +503,13 @@
+     if (m_token && m_kind != EXTENSION_CREATE && m_paths.empty() &&
+         !(m_kind>=OS_CHMOD && !result))
+       Ledger::RequireProtectedIdentity(m_token);
++    if (result && (m_kind == RAW_CLOSE || m_kind == OS_CLOSE) && !m_key.empty())
++      Ledger::ConfirmFlockClose(m_descriptor, m_token, m_key);
+     if (result && m_kind == FILE_FLOCK)
+     {
+       if (m_descriptor < 0 || m_paths.empty())
+         Ledger::ProtectionFailure("unresolved_native_file_lock_identity");
+-      else Ledger::SetProtectedTransaction("flock:"+std::to_string(m_descriptor), m_paths.front(),
++      else Ledger::SetProtectedTransaction(Ledger::FlockKey(m_descriptor), m_paths.front(),
+           (m_lockOperation & LOCK_EX) && !(m_lockOperation & LOCK_UN), "file_lock_transaction");
+     }
+     if (result && (m_kind == OS_RENAME || m_kind == OS_REPLACE || m_kind == OS_DUP2) && m_paths.size() == 2)
+--- a/xbmc/platform/android/activity/InfinityProtectedWrites.h
++++ b/xbmc/platform/android/activity/InfinityProtectedWrites.h
+@@ -4,6 +4,7 @@
+ #include <cstdint>
+ #include <cstdlib>
+ #include <signal.h>
++#include <dirent.h>
+ #include <sstream>
+ #include <sys/sysmacros.h>
+ 
+@@ -500,6 +501,74 @@
+   if (p.buffers.size() >= 65536) { ProtectionFailureLocked(p, "protected_buffer_inventory_exhausted"); return; }
+   p.buffers[identity] = {writer, paths, "buffered_write"};
+ }
++// A recycled descriptor number is not the identity of a flock. Keep the
++// kernel object in the transaction key, including for explicit LOCK_UN.
++static inline std::string LockObject(const struct stat& st)
++{
++  return std::to_string(st.st_dev) + ":" + std::to_string(st.st_ino);
++}
++static inline std::string FlockKey(int fd)
++{
++  const int saved = errno;
++  struct stat st{};
++  const bool known = fd >= 0 && ::fstat(fd, &st) == 0 && S_ISREG(st.st_mode);
++  errno = saved;
++  return "flock:" + std::to_string(fd) + (known ? ":" + LockObject(st) : "");
++}
++static inline std::string ClosingFlock(int fd)
++{
++  if (fd < 0) return {};
++  std::string path;
++  std::string key;
++  {
++    auto& s = Get();
++    InfinityPersistenceWaitTrace::Guard lock(s.mutex, InfinityPersistenceWaitTrace::Site::ProtectedWrite, __LINE__);
++    const auto& tx = s.protection.transactions;
++    if (tx.empty()) return {};
++    // Avoid even fstat on unrelated closes when only SQLite is active.
++    const auto prefix = "flock:" + std::to_string(fd) + ":";
++    auto item = tx.begin();
++    while (item != tx.end() && item->first.compare(prefix) < 0) ++item;
++    if (item == tx.end() || item->first.compare(0, prefix.size(), prefix) ||
++        item->second.operation != "file_lock_transaction" || item->second.writer < 0 ||
++        item->second.writer != CurrentWriteOwner() || item->second.paths.size() != 1) return {};
++    path = item->second.paths.front();
++    key = item->first;
++  }
++  if (path.size() <= 5 || path.compare(path.size()-5, 5, ".lock") != 0) return {};
++  const int saved = errno;
++  struct stat st{};
++  const bool same = ::fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_nlink == 1 &&
++      key == "flock:" + std::to_string(fd) + ":" + LockObject(st) &&
++      VerifiedDescriptorName(fd, st, path);
++  errno = saved;
++  return same ? key : std::string{};
++}
++
++// A successful raw close is preliminary evidence only. A duplicate may
++// still own the lock. Keep a blocker separate from future locks on this fd.
++static inline void ConfirmFlockClose(int fd, uint64_t token, const std::string& key)
++{
++  auto& s = Get();
++  InfinityPersistenceWaitTrace::Guard lock(s.mutex, InfinityPersistenceWaitTrace::Site::ProtectedWrite, __LINE__);
++  auto& p = s.protection;
++  auto item = p.transactions.find(key);
++  const auto op = p.operations.find(token);
++  if (item == p.transactions.end() || op == p.operations.end() ||
++      op->second.descriptor != fd || op->second.writer != item->second.writer ||
++      op->second.paths.empty() || item->second.operation != "file_lock_transaction") return;
++  const int saved = errno;
++  const bool gone = ::fcntl(fd, F_GETFD) == -1 && errno == EBADF;
++  errno = saved;
++  if (!gone) return; // Includes closefd=False and ambiguous descriptor reuse.
++  const auto separator = key.find(':', 6);
++  if (separator == std::string::npos) return;
++  const auto id = key.substr(separator + 1);
++  const auto closed = "flock:closed:" + std::to_string(item->second.writer) + ":" + id;
++  p.transactions[closed] = std::move(item->second);
++  p.transactions.erase(item);
++}
++
+ inline void SetProtectedTransaction(const std::string& key, const std::string& path, bool active,
+                                     const char* operation = "sqlite_write_transaction")
+ {
+@@ -632,10 +701,57 @@
+ inline EssentialWriteProof EssentialWrites()
+ { auto& s = Get(); InfinityPersistenceWaitTrace::Guard lock(s.mutex, InfinityPersistenceWaitTrace::Site::ProtectedWrite, __LINE__); return EssentialWritesLocked(s); }
+ 
++// After final admission closes, reconcile only proven closes of retired
++// interpreters. Never open a target to probe it: closing a second ordinary
++// fd could drop unrelated POSIX record locks. Examine live handles by inode.
++static inline void ReconcileClosedFlocksLocked(State& s)
++{
++  auto& p = s.protection;
++  if (p.phase != 2 || !p.operations.empty() || !p.childOperations.empty()) return;
++  auto first = p.transactions.begin();
++  while (first != p.transactions.end() && first->first.compare("flock:closed:") < 0) ++first;
++  if (first == p.transactions.end() || first->first.compare(0, 13, "flock:closed:")) return;
++  DIR* directory = ::opendir("/proc/self/fd");
++  if (!directory) return;
++  std::set<std::string> live;
++  bool complete = false;
++  for (size_t n = 0; n < 8192; ++n)
++  {
++    errno = 0;
++    const auto* ent = ::readdir(directory);
++    if (!ent) { complete = errno == 0; break; }
++    if (ent->d_name[0] == '.') continue;
++    char* end = nullptr;
++    const long fd = std::strtol(ent->d_name, &end, 10);
++    struct stat st{};
++    if (errno || !end || *end || fd < 0 || fd > INT_MAX ||
++        ::fstat(static_cast<int>(fd), &st) != 0) break;
++    if (S_ISREG(st.st_mode)) live.insert(LockObject(st));
++  }
++  if (::closedir(directory) != 0 || !complete) return;
++  for (auto it = first; it != p.transactions.end() &&
++       it->first.compare(0, 13, "flock:closed:") == 0;)
++  {
++    const auto& r = it->second;
++    struct stat named{};
++    if (r.operation == "file_lock_transaction" && s.retiredInvokers.count(r.writer) &&
++        !s.writers.count(r.writer) && r.paths.size() == 1 &&
++        ::lstat(r.paths.front().c_str(), &named) == 0 && S_ISREG(named.st_mode) &&
++        named.st_nlink == 1 && !live.count(LockObject(named)) &&
++        it->first == "flock:closed:" + std::to_string(r.writer) + ":" + LockObject(named))
++      it = p.transactions.erase(it);
++    else
++      ++it;
++  }
++}
++
+ inline size_t ActiveProtectedResources()
+ {
+   auto& s = Get(); InfinityPersistenceWaitTrace::Guard lock(s.mutex, InfinityPersistenceWaitTrace::Site::ProtectedWrite, __LINE__);
+   RefreshProtectedChildrenLocked(s);
++  const int saved = errno;
++  ReconcileClosedFlocksLocked(s);
++  errno = saved;
+   size_t count = 0;
+   for (const auto* resources : {&s.protection.buffers, &s.protection.transactions})
+     for (const auto& entry : *resources) if (ProtectedLocked(s.protection,entry.second)) ++count;
