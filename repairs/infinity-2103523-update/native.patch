@@ -1,0 +1,78 @@
+--- a/xbmc/utils/JobManager.cpp
++++ b/xbmc/utils/JobManager.cpp
+@@ -9,6 +9,9 @@
+ #include "JobManager.h"
+ 
+ #if defined(TARGET_ANDROID)
++#include "interfaces/legacy/ModuleXbmc.h"
++#include "music/MusicLibraryQueue.h"
++#include "music/jobs/MusicLibraryScanningJob.h"
+ #include "platform/android/activity/InfinityShutdownTrace.h"
+ #include "platform/android/activity/InfinityAndroidCheckpoint.h"
+ #endif
+@@ -530,6 +533,16 @@
+         role = CJob::CheckpointResponsibility::NonPersistent;
+         owner = "native_databases";
+         operation = "repository_update";
++      }
++      else if (typeid(*job) == typeid(CMusicLibraryScanningJob) && callback &&
++               typeid(*callback) == typeid(CMusicLibraryQueue) &&
++               XBMCAddon::xbmc::getSkinDir() == "skin.infinity.diggz")
++      {
++        // Only the stock Infinity scan and its queue callback are optional.
++        // Directory replacement and SQLite writes retain independent guards.
++        role = CJob::CheckpointResponsibility::NonPersistent;
++        owner = "native_databases";
++        operation = "music_library_scan";
+       }
+       else if (actualType.find("CVideoLibraryScanningJob") != std::string::npos)
+       {
+--- a/xbmc/music/infoscanner/MusicInfoScanner.cpp
++++ b/xbmc/music/infoscanner/MusicInfoScanner.cpp
+@@ -7,6 +7,11 @@
+  */
+ 
+ #include "MusicInfoScanner.h"
++
++#if defined(TARGET_ANDROID)
++#include "platform/android/activity/InfinityAndroidCheckpoint.h"
++#include "utils/JobCheckpoint.h"
++#endif
+ 
+ #include "FileItem.h"
+ #include "GUIInfoManager.h"
+@@ -517,15 +522,26 @@
+     items.FilterCueItems();
+     items.Sort(SortByLabel, SortOrderAscending);
+ 
+-    // and then scan in the new information from tags
+-    if (RetrieveMusicInfo(strDirectory, items) > 0)
+-    {
+-      if (m_handle)
++    const auto replaceDirectory = [&]() {
++      if (RetrieveMusicInfo(strDirectory, items) > 0 && m_handle)
+         OnDirectoryScanned(strDirectory);
+-    }
+-
+-    // save information about this folder
+-    m_musicDatabase.SetPathHash(strDirectory, hash);
++      m_musicDatabase.SetPathHash(strDirectory, hash);
++    };
++#if defined(TARGET_ANDROID)
++    // Removal and re-insertion span separate transactions. Stop at a directory
++    // boundary, never between removing old rows and updating the path hash.
++    const auto& scan = JobCheckpoint::currentOperation;
++    if (scan && !scan->required && !scan->unknown && scan->owner == "native_databases" &&
++        scan->operation == "music_library_scan")
++    {
++      InfinityAndroidCheckpoint::CheckpointWriteGuard replacement("optional-cache-work");
++      if (!replacement)
++        return false;
++      replaceDirectory();
++    }
++    else
++#endif
++      replaceDirectory();
+   }
+   else
+   { // path is the same - no need to rescan
