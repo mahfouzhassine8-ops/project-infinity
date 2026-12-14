@@ -1,0 +1,5 @@
+# 531 player translucency
+
+The owner asked for a more see-through video player while keeping the existing controls and design. The Fold has 2103531 and its media session was stopped. Use the signed build for inspection without starting playback or advancing a saved title.
+
+The selected check is an offline comparison of the active unified skin in signed 531. Check the title, transport, volume and Playback drawer backgrounds and the existing idle control fills. Check primary text and Play/Pause contrast on bright and dark frames in light, dark, OLED and native-theme fallback. Check every focus texture, click, navigation, label, placement, visibility rule, animation, slider and control ID against the signed source. Confirm that other skin windows still use the original palette. Check composition with the separate Home section header patch. Do not change playback, Cast behavior, lock behavior, the seek timeline, engine, global theme rules, settings, Cobra, profile or the installed package. No shutdown or other application tests.

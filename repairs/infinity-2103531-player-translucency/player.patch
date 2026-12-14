@@ -1,0 +1,155 @@
+--- a/assets/addons/skin.infinity.diggz/unified/IncludesVariables.xml
++++ b/assets/addons/skin.infinity.diggz/unified/IncludesVariables.xml
+@@ -4195,6 +4195,16 @@
+     <value>701597F5</value>
+   </variable>
++  <variable name="InfinityPlayerPanelFill">
++    <value condition="String.IsEqual(Skin.String(Infinity.DarkAppearance),oled) + [String.IsEqual(Window(Home).Property(Infinity.SystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + [String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),OLED)]]]">BA000000</value><value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED)">AA000000</value>
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">B8FFFFFF</value>
++    <value>AA000000</value>
++  </variable>
++  <variable name="InfinityPlayerDrawerFill">
++    <value condition="String.IsEqual(Skin.String(Infinity.DarkAppearance),oled) + [String.IsEqual(Window(Home).Property(Infinity.SystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + [String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),OLED)]]]">C4000000</value><value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED)">B8000000</value>
++    <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">BFF4F9FE</value>
++    <value>B8000000</value>
++  </variable>
+   <variable name="InfinityPlayerQuietRow">
+-    <value condition="String.IsEqual(Skin.String(Infinity.DarkAppearance),oled) + [String.IsEqual(Window(Home).Property(Infinity.SystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + [String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),OLED)]]]">FF000000</value><value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED)">16000000</value>
++    <value condition="String.IsEqual(Skin.String(Infinity.DarkAppearance),oled) + [String.IsEqual(Window(Home).Property(Infinity.SystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + [String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),dark) | String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),OLED)]]]">24000000</value><value condition="String.IsEqual(Window(Home).Property(Infinity.SystemTheme),OLED)">16000000</value>
+     <value condition="[String.IsEqual(Window(Home).Property(Infinity.SystemTheme),light) | [String.IsEmpty(Window(Home).Property(Infinity.SystemTheme)) + String.IsEqual(Window(Home).Property(Infinity.NativeSystemTheme),light)]]">1A0F1B28</value>
+     <value>1E142230</value>
+--- a/assets/addons/skin.infinity.diggz/unified/VideoOSD.xml
++++ b/assets/addons/skin.infinity.diggz/unified/VideoOSD.xml
+@@ -16,5 +16,5 @@
+       <visible>!String.IsEqual(Window(Home).Property(Infinity.PlayerVolumeMode),true)</visible>
+       <control type="image">
+-        <texture border="24" colordiffuse="$VAR[InfinityGlassSurfaceElevated]">infinity_polish/surface.png</texture>
++        <texture border="24" colordiffuse="$VAR[InfinityPlayerPanelFill]">infinity_polish/surface.png</texture>
+         <left>0</left>
+         <top>0</top>
+@@ -137,5 +137,5 @@
+       <visible>!String.IsEqual(Window(Home).Property(Infinity.PlayerVolumeMode),true)</visible>
+       <control type="image">
+-        <texture border="24" colordiffuse="$VAR[InfinityGlassSurfaceElevated]">infinity_polish/surface.png</texture>
++        <texture border="24" colordiffuse="$VAR[InfinityPlayerPanelFill]">infinity_polish/surface.png</texture>
+         <left>0</left>
+         <top>0</top>
+@@ -167,5 +167,5 @@
+             <description>Drawer</description>
+             <texturefocus>$VAR[InfinityPlayerButtonFocusTexture]</texturefocus>
+-            <texturenofocus>$VAR[InfinityPlayerButtonTexture]</texturenofocus>
++            <texturenofocus colordiffuse="3CFFFFFF">$VAR[InfinityPlayerButtonTexture]</texturenofocus>
+             <onclick>Skin.SetBool(Infinity.PlayerDrawerOpen)</onclick>
+             <enable>!Skin.HasSetting(Infinity.PlayerDrawerOpen)</enable>
+@@ -197,5 +197,5 @@
+     <description>Cast to Device</description>
+     <texturefocus>$VAR[InfinityPlayerButtonFocusTexture]</texturefocus>
+-    <texturenofocus>$VAR[InfinityPlayerButtonTexture]</texturenofocus>
++    <texturenofocus colordiffuse="3CFFFFFF">$VAR[InfinityPlayerButtonTexture]</texturenofocus>
+     <enable>System.Platform.Android + Player.HasVideo + !Skin.HasSetting(Infinity.PlayerDrawerOpen)</enable>
+     <animation effect="zoom" start="100" end="102" time="85" tween="quadratic" easing="out" reversible="true" condition="Control.HasFocus(6121)">Conditional</animation>
+@@ -238,5 +238,5 @@
+             <focusedcolor>$VAR[InfinityGlassTextPrimary]</focusedcolor>
+             <texturefocus border="20" colordiffuse="$VAR[InfinityDrawerFocusWash]">infinity_polish/field.png</texturefocus>
+-            <texturenofocus border="20" colordiffuse="$VAR[InfinityDrawerQuietRow]">infinity_polish/field.png</texturenofocus>
++            <texturenofocus border="20" colordiffuse="$VAR[InfinityPlayerQuietRow]">infinity_polish/field.png</texturenofocus>
+             <description>Volume</description>
+             <onup>87</onup>
+@@ -268,5 +268,5 @@
+             <description>Back 30</description>
+             <texturefocus>$VAR[InfinityPlayerButtonFocusTexture]</texturefocus>
+-            <texturenofocus>$VAR[InfinityPlayerButtonTexture]</texturenofocus>
++            <texturenofocus colordiffuse="3CFFFFFF">$VAR[InfinityPlayerButtonTexture]</texturenofocus>
+             <onclick>Seek(-30)</onclick>
+             <enable>!Skin.HasSetting(Infinity.PlayerDrawerOpen)</enable>
+@@ -290,5 +290,5 @@
+             <description>Previous</description>
+             <texturefocus>$VAR[InfinityPlayerButtonFocusTexture]</texturefocus>
+-            <texturenofocus>$VAR[InfinityPlayerButtonTexture]</texturenofocus>
++            <texturenofocus colordiffuse="3CFFFFFF">$VAR[InfinityPlayerButtonTexture]</texturenofocus>
+             <onclick>PlayerControl(Previous)</onclick>
+             <enable>!Skin.HasSetting(Infinity.PlayerDrawerOpen)</enable>
+@@ -333,5 +333,5 @@
+           </control>
+           <control type="image">
+-            <texture colordiffuse="FFFFFFFF">infinity_reference/play.png</texture>
++            <texture colordiffuse="$VAR[InfinityGlassTextPrimary]">infinity_reference/play.png</texture>
+             <visible>Player.Paused</visible>
+             <left>16</left>
+@@ -341,5 +341,5 @@
+           </control>
+           <control type="image">
+-            <texture colordiffuse="FFFFFFFF">infinity_reference/pause.png</texture>
++            <texture colordiffuse="$VAR[InfinityGlassTextPrimary]">infinity_reference/pause.png</texture>
+             <visible>!Player.Paused</visible>
+             <left>16</left>
+@@ -357,5 +357,5 @@
+             <description>Next</description>
+             <texturefocus>$VAR[InfinityPlayerButtonFocusTexture]</texturefocus>
+-            <texturenofocus>$VAR[InfinityPlayerButtonTexture]</texturenofocus>
++            <texturenofocus colordiffuse="3CFFFFFF">$VAR[InfinityPlayerButtonTexture]</texturenofocus>
+             <onclick>PlayerControl(Next)</onclick>
+             <enable>!Skin.HasSetting(Infinity.PlayerDrawerOpen)</enable>
+@@ -386,5 +386,5 @@
+             <description>Forward 30</description>
+             <texturefocus>$VAR[InfinityPlayerButtonFocusTexture]</texturefocus>
+-            <texturenofocus>$VAR[InfinityPlayerButtonTexture]</texturenofocus>
++            <texturenofocus colordiffuse="3CFFFFFF">$VAR[InfinityPlayerButtonTexture]</texturenofocus>
+             <onclick>Seek(30)</onclick>
+             <enable>!Skin.HasSetting(Infinity.PlayerDrawerOpen)</enable>
+@@ -408,5 +408,5 @@
+             <description>Stop</description>
+             <texturefocus>$VAR[InfinityPlayerButtonFocusTexture]</texturefocus>
+-            <texturenofocus>$VAR[InfinityPlayerButtonTexture]</texturenofocus>
++            <texturenofocus colordiffuse="3CFFFFFF">$VAR[InfinityPlayerButtonTexture]</texturenofocus>
+             <onclick>PlayerControl(Stop)</onclick>
+             <enable>!Skin.HasSetting(Infinity.PlayerDrawerOpen)</enable>
+@@ -437,5 +437,5 @@
+             <description>Subtitles</description>
+             <texturefocus>$VAR[InfinityPlayerButtonFocusTexture]</texturefocus>
+-            <texturenofocus>$VAR[InfinityPlayerButtonTexture]</texturenofocus>
++            <texturenofocus colordiffuse="3CFFFFFF">$VAR[InfinityPlayerButtonTexture]</texturenofocus>
+             <onclick>ActivateWindow(OSDSubtitleSettings)</onclick>
+             <enable>!Skin.HasSetting(Infinity.PlayerDrawerOpen)</enable>
+@@ -466,5 +466,5 @@
+             <description>Display</description>
+             <texturefocus>$VAR[InfinityPlayerButtonFocusTexture]</texturefocus>
+-            <texturenofocus>$VAR[InfinityPlayerButtonTexture]</texturenofocus>
++            <texturenofocus colordiffuse="3CFFFFFF">$VAR[InfinityPlayerButtonTexture]</texturenofocus>
+             <onclick>ActivateWindow(OSDVideoSettings)</onclick>
+             <enable>!Skin.HasSetting(Infinity.PlayerDrawerOpen)</enable>
+@@ -498,5 +498,5 @@
+             <focusedcolor>$VAR[InfinityGlassTextPrimary]</focusedcolor>
+             <texturefocus border="20" colordiffuse="$VAR[InfinityDrawerFocusWash]">infinity_polish/field.png</texturefocus>
+-            <texturenofocus border="20" colordiffuse="$VAR[InfinityDrawerQuietRow]">infinity_polish/field.png</texturenofocus>
++            <texturenofocus border="20" colordiffuse="$VAR[InfinityPlayerQuietRow]">infinity_polish/field.png</texturenofocus>
+             <description>Player rotation policy: Follow Device / Infinity-controlled</description>
+             <onup>87</onup>
+@@ -539,5 +539,5 @@
+             <description>Lock</description>
+             <texturefocus>$VAR[InfinityPlayerButtonFocusTexture]</texturefocus>
+-            <texturenofocus>$VAR[InfinityPlayerButtonTexture]</texturenofocus>
++            <texturenofocus colordiffuse="3CFFFFFF">$VAR[InfinityPlayerButtonTexture]</texturenofocus>
+             <onclick>Skin.Reset(Infinity.PlayerDrawerOpen)</onclick>
+             <onclick>Dialog.Close(videoosd)</onclick>
+@@ -567,5 +567,5 @@
+       <visible>String.IsEqual(Window(Home).Property(Infinity.PlayerVolumeMode),true)</visible>
+       <control type="image">
+-        <texture border="24" colordiffuse="$VAR[InfinityGlassSurfaceElevated]">infinity_polish/surface.png</texture>
++        <texture border="24" colordiffuse="$VAR[InfinityPlayerPanelFill]">infinity_polish/surface.png</texture>
+         <left>0</left>
+         <top>0</top>
+@@ -676,5 +676,5 @@
+         <height max="700">68%</height>
+         <control type="image">
+-          <texture border="24" colordiffuse="$VAR[InfinityGlassControlSurface]">infinity_polish/surface.png</texture>
++          <texture border="24" colordiffuse="$VAR[InfinityPlayerDrawerFill]">infinity_polish/surface.png</texture>
+           <left>0</left>
+           <top>0</top>
+@@ -719,5 +719,5 @@
+           <height>56</height>
+           <texturefocus border="20" colordiffuse="$VAR[InfinityDrawerFocusWash]">infinity_polish/field.png</texturefocus>
+-          <texturenofocus border="20" colordiffuse="$VAR[InfinityDrawerQuietRow]">infinity_polish/field.png</texturenofocus>
++          <texturenofocus border="20" colordiffuse="$VAR[InfinityPlayerQuietRow]">infinity_polish/field.png</texturenofocus>
+           <onclick>Skin.Reset(Infinity.PlayerDrawerOpen)</onclick>
+           <onclick>SetFocus(257)</onclick>
