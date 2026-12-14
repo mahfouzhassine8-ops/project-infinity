@@ -23,6 +23,7 @@
     "repairs/infinity-2103531-section-headers/headers.patch": "da7861c34dcb0dafcf96aff819ac6d07aa5297f6a3a79d012968cf076f01a748",
     "repairs/infinity-2103531-section-headers/verify_headers.py": "9aeb38190236617179da87743d13d80ff2ef9254bd8fc2615bc538c3bf0059c7"
   },
+  "kind": "QA",
   "owner_acceptance": false,
   "owners": {
     "digest": "sha256:dd7eaf127f988efd2e65878afb9d3a79cd5fad5a1a1db6679c27d8a7306c097c",
@@ -31,6 +32,15 @@
     "run": 49252061316,
     "size_in_bytes": 1320679043,
     "source": "04d019172f8197e2b827e616fd65131e094c4489",
+    "workflow_id": 397702717
+  },
+  "prepared_artifact": {
+    "digest": "sha256:ae6b93423bcf7a4a4f3ae8d12d9a16c47d8660b488f5f140a1d10d4b767c4637",
+    "id": 16817243516,
+    "name": "Infinity531-Combined-Prepared-49411173417",
+    "run": 49411173417,
+    "size_in_bytes": 1320696246,
+    "source": "d38cde2cea721e3289a1e59e32bb4596b0de9446",
     "workflow_id": 397702717
   },
   "versions": [
