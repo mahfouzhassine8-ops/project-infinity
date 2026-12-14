@@ -1,0 +1,133 @@
+// Compile the two real call sites and the stock ledger and barrier in a host fixture.
+#include <algorithm>
+#include <atomic>
+#include <cassert>
+#include <iostream>
+#include <typeinfo>
+#include <thread>
+#include "utils/Job.h"
+#include "utils/JobCheckpoint.h"
+#include "platform/android/activity/InfinityAndroidCheckpoint.h"
+#define INFINITY_DATABASE_BARRIER_TEST
+#include "dbwrappers/InfinityDatabaseBarrier.h"
+#define TARGET_ANDROID
+namespace InfinityAndroidCheckpoint {
+struct Owner { int generation{}; bool dirty{}, complete{}; };
+struct GuardState {
+  std::mutex mutex;
+  std::atomic<bool> active{false};
+  bool sealed{},startupInProgress{},writeAdmissionStarted{};
+  std::string phase;
+  unsigned activeWrites{};
+  std::map<std::string, Owner> owners;
+};
+GuardState& Get() { static GuardState s; return s; }
+thread_local unsigned int permissionDepth = 0, acceptedPlaybackDepth = 0;
+@REQUIRED@
+@OWNER@
+@GUARD@
+}
+namespace XBMCAddon { namespace xbmc {
+std::string skin = "skin.infinity.diggz";
+std::string getSkinDir() {return skin;}
+}}
+bool CJob::ShouldCancel(unsigned int, unsigned int) const {return false;}
+struct CMusicLibraryScanningJob : CJob {
+  bool DoWork() override {return true;}
+  const char* GetType() const override {return "MusicLibraryScanningJob";}
+};
+struct OtherScan : CMusicLibraryScanningJob {};
+struct CMusicLibraryQueue : IJobCallback { void OnJobComplete(unsigned int,bool,CJob*) override {} };
+struct DifferentQueue : CMusicLibraryQueue {};
+struct CMusicLibraryExportJob : CJob { bool DoWork() override {return true;} };
+struct CVideoLibraryScanningJob : CMusicLibraryExportJob {};
+struct CJobManager {
+  static void TrackCheckpointJob(CJob*, IJobCallback*, const char*, const std::string&);
+  static auto admit(CJob& job,IJobCallback* callback) {
+    TrackCheckpointJob(&job,callback,"queue_pending",{});
+    return job.m_checkpointRecord;
+  }
+};
+@TRACK@
+struct Directory {
+  bool m_handle = true;
+  int strDirectory{}, hash{}, visited{}, notified{}, hashed{};
+  bool items{};
+  Directory& m_musicDatabase = *this;
+  bool active = false;
+  int RetrieveMusicInfo(int,bool) {
+    ++visited;
+    if (active) {
+      assert(InfinityAndroidCheckpoint::Get().activeWrites==1);
+      std::thread close([]{ InfinityAndroidCheckpoint::Get().active = true; });
+      close.join();
+      assert(InfinityAndroidCheckpoint::Get().activeWrites==1);
+    }
+    return 2;
+  }
+  void OnDirectoryScanned(int) { ++notified; }
+  void SetPathHash(int,int) {
+    if (active) assert(InfinityAndroidCheckpoint::Get().activeWrites==1);
+    ++hashed;
+  }
+  bool run() {
+@SCAN@
+    return true;
+  }
+};
+int main() {
+  CMusicLibraryQueue q;
+  {
+    CMusicLibraryScanningJob scan;
+    auto record = CJobManager::admit(scan,&q);
+    JobCheckpoint::Phase(record,"destructor",5);
+#ifdef ORIGINAL
+    assert(record->unknown && record->required);
+#else
+    assert(!record->unknown && !record->required && record->owner=="native_databases");
+    assert(JobCheckpoint::GetSnapshot().optionalUnfinished.size()==1);
+    JobCheckpoint::WorkBinding bind(record);
+    Directory work;
+    work.active=true;
+    assert(work.run() && work.visited==1 && work.notified==1 && work.hashed==1);
+    assert(InfinityAndroidCheckpoint::Get().activeWrites==0);
+    assert(!work.run() && work.visited==1 && work.hashed==1);
+#endif
+  }
+  auto after = JobCheckpoint::GetSnapshot();
+#ifdef ORIGINAL
+  assert(after.required==1 && after.unknown==1 && after.blockers[0].phase=="completed_without_owner_receipt");
+  std::cout << "Reproduced completed_without_owner_receipt on 523\n";
+#else
+  assert(after.required==0 && after.unknown==0 && after.nonPersistent==0);
+  Directory other;
+  assert(other.run() && other.visited==1 && other.hashed==1);
+  CMusicLibraryScanningJob wrong,missing,unrelated;
+  DifferentQueue newCallback;
+  OtherScan subclass;
+  CMusicLibraryExportJob exportJob;
+  CVideoLibraryScanningJob video;
+  assert(CJobManager::admit(wrong,&newCallback)->unknown);
+  assert(CJobManager::admit(missing,nullptr)->unknown);
+  assert(CJobManager::admit(subclass,&q)->unknown);
+  assert(CJobManager::admit(exportJob,&q)->unknown);
+  assert(CJobManager::admit(video,&q)->required);
+  XBMCAddon::xbmc::skin = "other";
+  assert(CJobManager::admit(unrelated,&q)->unknown);
+  namespace db = InfinityDatabaseBarrier;
+  int dbOwner = 0;
+  assert(db::Begin(1));
+  db::SetTransaction(&dbOwner,true);
+  assert(!db::GetSnapshot().Ready() && !db::Seal(1));
+  db::SetTransaction(&dbOwner,false);
+  db::SetQueued(&dbOwner,true);
+  assert(!db::Seal(1));
+  db::SetQueued(&dbOwner,false);
+  db::RecordFailure("test");
+  assert(!db::Seal(1));
+  assert(db::End(1) && db::Begin(2));
+  assert(db::Seal(2));
+  assert(!db::Operation::AuthorizeWrite(&dbOwner));
+  std::cout << "Scan optional, protected replacement retained, late replacement refused, foreign work and database failures protected\n";
+#endif
+}
