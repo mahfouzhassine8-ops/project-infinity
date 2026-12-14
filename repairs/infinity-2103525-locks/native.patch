@@ -40,7 +40,7 @@
  #include <sstream>
  #include <sys/sysmacros.h>
  
-@@ -500,6 +501,73 @@
+@@ -500,6 +501,74 @@
    if (p.buffers.size() >= 65536) { ProtectionFailureLocked(p, "protected_buffer_inventory_exhausted"); return; }
    p.buffers[identity] = {writer, paths, "buffered_write"};
  }
@@ -70,7 +70,8 @@
 +    if (tx.empty()) return {};
 +    // Avoid even fstat on unrelated closes when only SQLite is active.
 +    const auto prefix = "flock:" + std::to_string(fd) + ":";
-+    const auto item = tx.lower_bound(prefix);
++    auto item = tx.begin();
++    while (item != tx.end() && item->first.compare(prefix) < 0) ++item;
 +    if (item == tx.end() || item->first.compare(0, prefix.size(), prefix) ||
 +        item->second.operation != "file_lock_transaction" || item->second.writer < 0 ||
 +        item->second.writer != CurrentWriteOwner() || item->second.paths.size() != 1) return {};
@@ -114,7 +115,7 @@
  inline void SetProtectedTransaction(const std::string& key, const std::string& path, bool active,
                                      const char* operation = "sqlite_write_transaction")
  {
-@@ -632,10 +700,56 @@
+@@ -632,10 +701,57 @@
  inline EssentialWriteProof EssentialWrites()
  { auto& s = Get(); InfinityPersistenceWaitTrace::Guard lock(s.mutex, InfinityPersistenceWaitTrace::Site::ProtectedWrite, __LINE__); return EssentialWritesLocked(s); }
  
@@ -125,7 +126,8 @@
 +{
 +  auto& p = s.protection;
 +  if (p.phase != 2 || !p.operations.empty() || !p.childOperations.empty()) return;
-+  auto first = p.transactions.lower_bound("flock:closed:");
++  auto first = p.transactions.begin();
++  while (first != p.transactions.end() && first->first.compare("flock:closed:") < 0) ++first;
 +  if (first == p.transactions.end() || first->first.compare(0, 13, "flock:closed:")) return;
 +  DIR* directory = ::opendir("/proc/self/fd");
 +  if (!directory) return;
