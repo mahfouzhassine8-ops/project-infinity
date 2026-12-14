@@ -1,0 +1,121 @@
+import contextlib
+import os
+import fcntl
+import xbmc
+import errno
+import re
+
+samples = []
+
+base = @PATH@
+duplicate = @DUPLICATE@
+nested = @NESTED@
+# adb push may omit empty fixture directories. Create this add-on's own
+# profile from inside the emulator, as a regular service would.
+os.makedirs(base, exist_ok=True)
+service = base + '/embedded-service.lock'
+settings = base + '/embedded-settings.lock'
+
+
+@contextlib.contextmanager
+def locked(path, nb=False):
+    stream = open(path, 'a+b')
+    try:
+        fcntl.flock(stream.fileno(), fcntl.LOCK_EX | (fcntl.LOCK_NB if nb else 0))
+        yield stream
+    finally:
+        number = stream.fileno()
+        stream.close()
+        # The check is sampled after native close bookkeeping. A reused
+        # number here does not establish when that reuse occurred.
+        try:
+            os.fstat(number)
+            outcome = 'occupied'
+        except OSError as e:
+            outcome = 'gone' if e.errno == errno.EBADF else 'unknown'
+        samples.append((number, outcome))
+
+
+# Same open/flock/close pattern as the Fold. Prevent reuse of all 19 numbers.
+holders = []
+used = set()
+try:
+    with locked(service, True) as outer:
+        used.add(outer.fileno())
+        for i in range(19):
+            with locked(settings) as inner:
+                used.add(inner.fileno())
+                inner.write(b'x')
+                if duplicate and i == 18:
+                    # Deliberately retained in the isolated emulator process.
+                    held = os.dup(inner.fileno())
+            holders.append(open(os.devnull, 'rb'))
+        if nested:
+            import runpy
+            import sys
+            if getattr(sys.modules['__main__'], '__xbmcinvokerid__', -1) < 0:
+                raise RuntimeError("Expected the original Kodi invocation ID")
+            runpy.run_path(os.path.join(os.path.dirname(__file__), 'nested.py'),
+                           run_name='__main__')
+finally:
+    for h in holders:
+        h.close()
+if nested:
+    if not outer.closed or not inner.closed:
+        raise RuntimeError("Service did not close its locks")
+    xbmc.log('INFINITY529_MONITOR_CLOSED', xbmc.LOGINFO)
+if len(used) < 2 or (duplicate and not os.fstat(held).st_ino):
+    raise RuntimeError('Invalid test descriptors')
+xbmc.log('LOCK529_TEST_DONE ' + str(len(used)) + ' ' + str(int(duplicate)), xbmc.LOGINFO)
+
+# No extra file enumeration inside the active checkpoint.
+if not nested:
+    # Synthetic emulator only. Probe whether fstat on the live descriptor set
+    # would be denied. Retain only counts, not descriptors or paths.
+    for fd, outcome in samples:
+        xbmc.log('LOCK531_CLOSE %d %s' % (fd, outcome), xbmc.LOGINFO)
+
+    def handle_class(fd):
+        try:
+            link = os.readlink('/proc/self/fd/' + str(fd))
+        except OSError:
+            return 'unreadable'
+        for prefix, label in (('socket:[', 'socket'), ('pipe:[', 'pipe'),
+                              ('anon_inode:', 'anon'), ('/dev/', 'device'),
+                              ('/memfd:', 'memory'), ('/', 'absolute')):
+            if link.startswith(prefix):
+                return label
+        return 'other'
+
+    def fd_identity(fd):
+        # Sample this app's own kernel metadata only. Never log its contents.
+        try:
+            probe = os.open('/proc/self/fdinfo/' + str(fd), os.O_RDONLY)
+            try:
+                header = os.read(probe, 512)
+            finally:
+                os.close(probe)
+            match = re.search(rb'(?m)^ino:\s*([0-9]+)$', header)
+            if not match:
+                return 'no_ino'
+            return 'overlap' if int(match[1]) in lock_inodes else 'different'
+        except OSError:
+            return 'unavailable'
+
+    lock_inodes = {os.stat(service).st_ino, os.stat(settings).st_ino}
+    denied = other = total = 0
+    with os.scandir('/proc/self/fd') as entries:
+        for entry in entries:
+            total += 1
+            try:
+                os.fstat(int(entry.name))
+            except OSError as e:
+                if e.errno in (errno.EACCES, errno.EPERM):
+                    denied += 1
+                    if denied <= 16:
+                        fd = int(entry.name)
+                        xbmc.log('LOCK531_DENIED %d %s %s' %
+                                 (fd, handle_class(fd), fd_identity(fd)), xbmc.LOGINFO)
+                elif e.errno != errno.EBADF:
+                    other += 1
+    xbmc.log('LOCK529_FSTAT %d %d %d' % (total, denied, other), xbmc.LOGINFO)

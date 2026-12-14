@@ -1,0 +1,18 @@
+"""Only on the synthetic Android 17 profile, with no actual account data."""
+import sys
+import time
+import xbmc
+
+if __name__ != '__main__' or hasattr(sys.modules[__name__], '__xbmcinvokerid__'):
+    raise RuntimeError("Nested invocation did not hide the ID")
+monitor = xbmc.Monitor()
+if monitor.abortRequested():
+    raise RuntimeError("Unexpected early abort")
+xbmc.log("INFINITY529_MONITOR_WAITING", xbmc.LOGINFO)
+deadline = time.monotonic() + 120
+while not monitor.waitForAbort(1):
+    if time.monotonic() >= deadline:
+        raise RuntimeError("Monitor never received the shutdown request")
+if not monitor.abortRequested():
+    raise RuntimeError("Monitor completion without abort")
+xbmc.log("INFINITY529_MONITOR_RECEIVED", xbmc.LOGINFO)

@@ -1,0 +1,49 @@
+{
+  "QA": {
+    "APK_sha256": "206e3c4fbc6f9e4ffbb927eb8c271e197a3afecd8235068fc8f24f159529ea2b",
+    "digest": "sha256:97e7c1d14473bcd7e3c278318c2a4d43536d3f16894352d5b2c44b3b1f7c4569",
+    "id": 16734746641,
+    "name": "Infinity529-Combined-OriginalSigned-49253004226-QA",
+    "run": 49253004226,
+    "size_in_bytes": 330998412,
+    "source": "a6eca3d155c6b820cc5972165fbce4ca7a9c6edc",
+    "versionCode": 2103531,
+    "workflow_id": 397702717
+  },
+  "Recovery": {
+    "APK_sha256": "a7ae37f59e3ebd10cfd9dc45770e3af86ac274982517eaef0d6ec4edd8c7577d",
+    "digest": "sha256:2ea3c0a9ddaf3a7f08a354b6e0bc1b388c6b8985458a346fec6d4b29e5e9da38",
+    "id": 16735352200,
+    "name": "Infinity529-Combined-OriginalSigned-49253961648-Recovery",
+    "run": 49253961648,
+    "size_in_bytes": 330996242,
+    "source": "1d911018a7cb9fe57cc23d4ebb75d46d3348b866",
+    "versionCode": 2103532,
+    "workflow_id": 397702717
+  },
+  "baseline": {
+    "APK_sha256": "570efa4143e797bca9395c1f5e3c8122a0e01f933a4c219afc8e0b18eee509c2",
+    "digest": "sha256:e274ee2ba5428cc8d65441052f219e118b504c299e5406c568bfd316ca86aee1",
+    "id": 16715253172,
+    "name": "Infinity527-Retirement-OriginalSigned-49207925150-QA",
+    "run": 49207925150,
+    "size_in_bytes": 330996281,
+    "source": "169d3029e73117040bb244ee79786ce183e57c62",
+    "versionCode": 2103529,
+    "workflow_id": 397702717
+  },
+  "sources": {
+    ".github/workflows/infinity-saved-navigation-android.yml": "22983eb9e94e71c54dcb19f1a1841cbbbec3a77b3e4f620e632c7a3b7900288d",
+    ".github/workflows/infinity-shutdown-verification.yml": "a0d155b101917be72e70c10d4c7c06a33331d7501ee8e6a65efae2755df99bff",
+    "repairs/infinity-2103514-targeted-20261118/typed_movie_playback_android.py": "01497b35310aa6736ac79e63ced2d76df9a5057e4fdd126f1a716431ee31a1e5",
+    "repairs/infinity-2103514-targeted-20261118/verify_android.py": "131e7f25f86e23a72c4f5a09b424ae5619eb2e61c29df75a0798969b9c6cf486",
+    "repairs/infinity-2103518-empty-shell-20261119/verify_android_mutex_qa.py": "93c0625252f639cb4c88a937c726605d62785784b1875a61c5b43f8d47d78b16",
+    "repairs/infinity-2103518-empty-shell-20261119/verify_android_startup.py": "e4a4886269d050e5b45153317754badfae13b9b19ff1d018efa6510cabfae57a",
+    "repairs/infinity-2103529-combined/ANDROID-SCOPE.md": "e064997cb9f46aabd8f1bf55d415ce2d53e45d1ff5fea33c384d919fc70ac878",
+    "repairs/infinity-2103529-combined/SCOPE.md": "bc788d625008f09a6934068aec741efac27229cd927f94c816732bc51a2c1701",
+    "repairs/infinity-2103529-combined/lock_fixture.py.in": "e7f6f246c5fca4c0005acc50b2b936348824de00c1a61625a7f5eb59ab0469be",
+    "repairs/infinity-2103529-combined/nested.py.in": "1e7ecdee0183688118ad192c17a82f460b6da9c19837582aca584212dd87f688",
+    "repairs/infinity-2103529-combined/verify_android_locks.py": "343ec7343fd048db59fa3ed0b626e15526db2c4611d0995f46cc4ca3cfbae75f",
+    "repairs/infinity-2103529-combined/verify_lock_exit.py": "10d0bba37f1f8c20218bf6acb8c05ebfb02a3303954a99680e7db2fe8b2ebad6"
+  }
+}
