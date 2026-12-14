@@ -1,0 +1,73 @@
+{
+  "active_module_files": [
+    "plugin.py",
+    "infinity_search.py",
+    "NAVIGATION-CONTRACTS.json",
+    "addon.xml"
+  ],
+  "android_api": 37,
+  "baseline": {
+    "dataDir": "/data/user/0/com.projectinfinity.kodi",
+    "firstInstallTime": "2026-12-14 01:43:24",
+    "uid": "10234",
+    "versionCode": "2103523"
+  },
+  "boot": {
+    "complete": true,
+    "engine_pid": 4574,
+    "installed_module_sha256": "8eaa8fb2e5128aaec09082db2465629b90267acb020c8e6fb03391c237552167",
+    "launch_ok": true,
+    "manifest_matched": true,
+    "manifest_readable": true,
+    "observed_module_sha256": "8eaa8fb2e5128aaec09082db2465629b90267acb020c8e6fb03391c237552167",
+    "process_observed": true,
+    "startup_trace": {
+      "addon": "script.infinity.commandcenter",
+      "bookkeeping_done_us": 124771011,
+      "create_us": 124274299,
+      "invoker": 0,
+      "returned_us": 124770962,
+      "tid": 4719
+    },
+    "trace_seen": true
+  },
+  "candidate": {
+    "dataDir": "/data/user/0/com.projectinfinity.kodi",
+    "firstInstallTime": "2026-12-14 01:43:24",
+    "uid": "10234",
+    "versionCode": "2103525"
+  },
+  "engine_absence_verified": true,
+  "exit": {
+    "authorization_consumed": true,
+    "checkpoint_saved": true,
+    "error": "",
+    "exit_policy": "essential_first_process_exit_v1",
+    "phase": "COMPLETE",
+    "pid": 4574,
+    "process_death_confirmed": true,
+    "total_duration_ms": 6293,
+    "whole_package_death_confirmed": false
+  },
+  "fixture_bytes": 9995,
+  "fixture_title": true,
+  "idle_after_scan": true,
+  "owner_profile_used": false,
+  "physical_acceptance": false,
+  "safety": {
+    "active_native_writers": 0,
+    "blocking_jobs": [],
+    "essential_write_blockers": [],
+    "essential_writes_durable": true,
+    "essential_writes_sealed": true,
+    "required_jobs": 0,
+    "unknown_job_owners": 0
+  },
+  "scan_completed_with_new_song": true,
+  "scan_rows": 1,
+  "scanner_events": [
+    "2026-12-14 01:44:17.100 T:4749     info <general>: My Music: Scanning for music info using worker thread, operation took 0s"
+  ],
+  "song_preserved": true,
+  "status": "PASS_MUSIC_SCAN_NORMAL_EXIT"
+}
