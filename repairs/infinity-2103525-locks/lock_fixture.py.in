@@ -5,6 +5,9 @@ import xbmc
 
 base = @PATH@
 duplicate = @DUPLICATE@
+# adb push may omit empty fixture directories. Create this add-on's own
+# profile from inside the emulator, as a regular service would.
+os.makedirs(base, exist_ok=True)
 service = base + '/embedded-service.lock'
 settings = base + '/embedded-settings.lock'
 

@@ -36,6 +36,11 @@ def exercise(pid, report):
     finally:
         log = observe('logcat', '-d', '-v', 'raw', '--pid=' + str(pid), '-s', 'Kodi:I')
         report['marker'] = re.findall(r'LOCK525_TEST_DONE (\d+) ([01])', log)
+        if not report['marker']:
+            kodi = observe('shell', 'cat', PROFILE + '/temp/kodi.log')
+            report['fixture_diagnostics'] = [line[-200:] for line in (log + '\n' + kodi).splitlines()
+                                             if 'script.infinityqa.locks' in line or
+                                             re.search(r'Error (?:Type|Contents):|\w+Error:', line)][-18:]
         release.save(RESULT, report)
     stages = report['fixture_stages']
     require(stages['execution.finished'] == 0 and stages.get('bytecode.returned') == 0
