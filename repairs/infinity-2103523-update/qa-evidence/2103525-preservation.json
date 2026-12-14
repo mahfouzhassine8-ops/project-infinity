@@ -1,0 +1,53 @@
+{
+  "Fold": "PENDING_OWNER",
+  "accepted_pointer_updated": false,
+  "baseline_apk_sha256": "1d2b8aa11c98ccbfacdac57d62e3c22569b6739c19d4df92f61ffb283f686023",
+  "certificate_sha256": "d7adeb68e9341596a02bd3262b737a0f45fc6e771ed7e60285437e833b58c6d7",
+  "changes": {
+    "AndroidManifest.xml": {
+      "after": "93674c43a971ac1affeccbd612ddff9481096580640cfdac6639dca8f549d160",
+      "before": "2ca7b792d0d434748ace3a5087f2103e04dead1b6e36d9396a4ff7ac8c8e3837"
+    },
+    "assets/addons/script.infinity.commandcenter/INFINITY-MODULES.v1": {
+      "after": "8eaa8fb2e5128aaec09082db2465629b90267acb020c8e6fb03391c237552167",
+      "before": "df4ba2d3ebded8fbdcf3d5e281767ac3210e9ddadca2f8d2142c016ff1c17519"
+    },
+    "assets/addons/script.infinity.commandcenter/INFINITY-MODULES.v1.sig": {
+      "after": "20f54c2e685b378af8621b4cd98a56b93227e9a305503144712580161dac46fe",
+      "before": "f881b83086890d6e0acba2f57581d83a1e9375ced8c44ed7fdfe0936d7b89f65"
+    },
+    "assets/addons/script.infinity.commandcenter/NAVIGATION-CONTRACTS.json": {
+      "after": "ac7186be9f87d389a036aca39b1d8dd6b1136d1ca24415480362c935a757fc19",
+      "before": "fd5b58e3a8a5671ded84c0a91ba57d1bbd03a51c5d08869805d33269d275d76d"
+    },
+    "assets/addons/script.infinity.commandcenter/addon.xml": {
+      "after": "925756105e70f7f03bf9d6c17c71ba7024113682fa8dba147cf08c6696f195a2",
+      "before": "36232c0d9090b72152344341069c02febddbb407fe01bf3d34e0ee643b92c544"
+    },
+    "assets/addons/script.infinity.commandcenter/infinity_search.py": {
+      "after": "21ecf8a232dfbd280819967da1b795ab214c93101e8574f84e4a096f03d8c5a8",
+      "before": "a5949485c723cd56f727feec40f3be66eb60976af255ede431040511c145dc44"
+    },
+    "assets/addons/script.infinity.commandcenter/plugin.py": {
+      "after": "98f6e775958647f838ffc546a9d76f74bd6fa6540471f2fd396ea1bef2c56a86",
+      "before": "c741ed05cfb1692a9b3e5f33a39595127da5cab36b5691e70ecb6ff7d30b221b"
+    },
+    "assets/experience-component-updates.properties": {
+      "after": "b3dd1e2c3b22650c81cdfe0bc0094fd21b7797c03467fbb6e7537c5fb50b6ca4",
+      "before": "0f2b8d49334bdb0e0f828c67bcf42000e8c0f92e1bc1ae8768b32f9609651599"
+    },
+    "lib/arm64-v8a/libkodi.so": {
+      "after": "8afb7aa38c51316f9c6f169257d2ca5fb07d22e34194c66e85fb9372f5ac421b",
+      "before": "7f7e59e2187f012541bca0ff30ab243af793af9673e860fe673d8240a3316d83"
+    }
+  },
+  "kind": "QA",
+  "result": "PASS_EXACT_523_DELTA",
+  "signed_apk_sha256": "4270147e0fd56a28054395f0190f0ba6e297134a45fef31cc2f50d2d5d6cc8eb",
+  "signed_source": "ea72b1fd85f523470caeb1123aa7387ae7444008",
+  "signing": true,
+  "source": "2635fcb7f9ae32e833c42a180f7738d0c64d42aa",
+  "unchanged": 7768,
+  "unsigned_sha256": "7259cdd44313bbbeda8a3acc6845f27c574fbd9f182acda0c2f441a60b46a02c",
+  "versionCode": 2103525
+}

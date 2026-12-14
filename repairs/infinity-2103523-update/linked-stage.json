@@ -1,0 +1,109 @@
+{
+  "archive_sha256": "a9efae64ab323c456385933ed0c959323bf2a48ce6fbcbf52cb6cd07af5a5452",
+  "artifact": {
+    "digest": "sha256:a9efae64ab323c456385933ed0c959323bf2a48ce6fbcbf52cb6cd07af5a5452",
+    "id": 16707383548,
+    "name": "Infinity523-Music-ARM64-49187879199-NO-INSTALLER",
+    "run": 49187879199,
+    "size_in_bytes": 202951333,
+    "source": "cd80430e87289763d5f90cbb8c26074f14a05f9e",
+    "workflow_id": 452843640
+  },
+  "commit": "cd80430e87289763d5f90cbb8c26074f14a05f9e",
+  "engine_abi": {
+    "export_sha256": "b14c5ac25316b37d11eff161927947384663d4c06adf9910031f9bf0d0315924",
+    "exports": 136120,
+    "import_sha256": "1d399a780931b9e07ee2e72a0fcd74ff8a8a539e0768db7444c9eb149763ef19",
+    "imports": 944,
+    "needed": [
+      "libandroid.so",
+      "liblog.so",
+      "libjnigraphics.so",
+      "libmediandk.so",
+      "libdl.so",
+      "libm.so",
+      "libGLESv2.so",
+      "libEGL.so",
+      "libshairplay.so",
+      "libc++_shared.so",
+      "libc.so"
+    ],
+    "soname": "libkodi.so",
+    "version_needs": [
+      [
+        "libdl.so",
+        "LIBC",
+        "none",
+        "4"
+      ],
+      [
+        "libm.so",
+        "LIBC",
+        "none",
+        "3"
+      ],
+      [
+        "libc.so",
+        "LIBC",
+        "none",
+        "2"
+      ]
+    ]
+  },
+  "physical_acceptance": false,
+  "proposed_member_changes": {
+    "lib/arm64-v8a/libkodi.so": {
+      "after": "8afb7aa38c51316f9c6f169257d2ca5fb07d22e34194c66e85fb9372f5ac421b",
+      "before": "7f7e59e2187f012541bca0ff30ab243af793af9673e860fe673d8240a3316d83"
+    }
+  },
+  "python": {
+    "archives": [
+      {
+        "after": "a1892f20dcf96f15c9c4cfc1076f4f8b6f0f454ac4386f39c811248b796f8189",
+        "before": "3706e2cfd2f5bef285447c9afa4ed1284c1b8be2712775007654e953f2f33f80",
+        "changes": {
+          "ceval.o": [
+            "d8a72d36d2e603043d3cedef83498600b0b17d2983a33daaa59956e6694edea8",
+            "16acb9ef9e2697ad2a0af9c3abbca511200f237e56cca749973ecbe49426e543"
+          ],
+          "import.o": [
+            "5fef07d378e6b7ab418423f69c577636c902b1c770abecca317fc3eed3764cb9",
+            "0d96110cb6fb4f0a3eac108ac9b87ff33e006bd59c5bd4f6919bd4f5ba359a55"
+          ]
+        },
+        "members": 214,
+        "path": "lib/libpython3.11.a"
+      },
+      {
+        "after": "a1892f20dcf96f15c9c4cfc1076f4f8b6f0f454ac4386f39c811248b796f8189",
+        "before": "3706e2cfd2f5bef285447c9afa4ed1284c1b8be2712775007654e953f2f33f80",
+        "changes": {
+          "ceval.o": [
+            "d8a72d36d2e603043d3cedef83498600b0b17d2983a33daaa59956e6694edea8",
+            "16acb9ef9e2697ad2a0af9c3abbca511200f237e56cca749973ecbe49426e543"
+          ],
+          "import.o": [
+            "5fef07d378e6b7ab418423f69c577636c902b1c770abecca317fc3eed3764cb9",
+            "0d96110cb6fb4f0a3eac108ac9b87ff33e006bd59c5bd4f6919bd4f5ba359a55"
+          ]
+        },
+        "members": 214,
+        "path": "lib/python3.11/config-3.11/libpython3.11.a"
+      }
+    ],
+    "inputs": {
+      "Python/ceval.c": {
+        "after": "a5b09f3471e420608b620e7729e3a98233f4fab9063fba25a23f4d4c44ec6e05",
+        "before": "a51d174a7ea36faac6955765a71c7c3e734eec3dc5012fb0bc0b5be25f079fcd"
+      },
+      "Python/import.c": {
+        "after": "8fa0c6333d4723ec4ae47237fcefd350111cf83bf0f1563dfca99dc51c55781a",
+        "before": "ea97f61e16b2ca6676d9bfa25e2b3604030b84d610911efe0f79681d10017875"
+      }
+    },
+    "sha512": "11e06f2ffe1f66888cb5b4e9f607de815294d6863a77eda6ec6d7c724ef158df9f51881f4a956d4a6fa973c2fb6fd031d495e3496e9b0bb53793fb1cc8434c63"
+  },
+  "signed_523_sha256": "1d2b8aa11c98ccbfacdac57d62e3c22569b6739c19d4df92f61ffb283f686023",
+  "staged_map": "ef7dc9682081a0733c27bd48d8bfea6cd8238a2eaea767505665293612c82173"
+}
