@@ -1,0 +1,7 @@
+# 543 normal Exit follow-up
+
+The Fold checkpoint for 543 PID 30950 after Home and drawer checks failed with one fatal blocker. The state.json leaf in an expired Health Center diagnostics session had concurrent_unknown_target, operation close, from a different script on a different thread. The deleted parent had a successful rmdir receipt. No action to terminate the engine or edit private data.
+
+Investigate and test only that overlap and actual closure safety. Use the signed 543 native input map, retained CPython 3.11.7, a real interpreter close, concurrent native removal in an isolated test profile, and the actual essential-write seal. Compare close of verified reader and clean buffered streams against controls for unknown targets, replaced or custom streams, real conflicting mutations, unobserved removals, IO failures and pending writes. A name or add-on alone must never grant an exception. Keep descriptor invalidation, writer admission, SQLite protection and filesystem sync. No provider changes. No automatic device testing, shutdown during packaging or force stop.
+
+For the reproduced defect, only InfinityPythonWriteHooks.h is selected. Check signed 543 input hashes, all 9,419 source files and the complete ABI, v1/v2/v3 certificate, release registry, upgrade continuity, and all QA and recovery APK members. Select only the established original-key route. Keep Home, Latest Releases and every other module byte-identical. A live failed checkpoint must never be forced closed for installation.
