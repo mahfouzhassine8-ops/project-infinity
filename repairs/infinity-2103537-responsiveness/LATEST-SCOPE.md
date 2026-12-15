@@ -1,0 +1,7 @@
+# Latest Releases and shared browsing motion
+
+On signed 537, Home loaded at +7.020 s. The Latest Releases invokers started at +21.978 and +32.602 s. The service recorded the TV feed (40) at +39.568 and Movies (411) at +61.351 s. These are dispatch and listing times. Poster rendering follows. All eight Home feeds already limit to 20 posters. Kodi applies that limit after full directory work. The provider's own source also shows local sorting and conditional pagination of the full upstream list. Leave the provider and user configuration untouched.
+
+Check the new display-only request only on the existing 20-card Home panels, plus the overflow sentinel for Kodi's More link. Check ordering, complete item fields, unchanged open, More and View All paths, rejected lookalikes, stale request retirement, explicit refresh, expiry, invalid or sensitive cache data, errors and timing. Check profile isolation and source hashes. No background refresh workers. Cache only recent verified previews under Kodi temporary storage. Never accept pasted, modified or ambiguous identities in place of a provider result.
+
+Select coordinated transitions on Home, the drawer and the shared Movies and TV browsing window. Test parsed controls, exact non-motion content and optional motion conditions. Preserve playback, controls, settings, layout and identity. Check the whole signed payload against 537. Use the established native pipeline with current signed input hashes for the two Latest Releases verification points, the Home directory worker and drawer.
