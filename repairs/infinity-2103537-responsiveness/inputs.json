@@ -12,12 +12,24 @@
   },
   "baseline_map": "d5d0992959e58a920d392decb677fb0bf393adf93b35c044bb1b152473cd678b",
   "engine": "484e0de2be730c44b90d16ecd91a47013c74d0ed669af68b5103e4ba0bee3ca8",
-  "map": "c042e529d9532c9dd5d043644f71b5c16512085bf3a03441b50b7a4c02c4e92b",
+  "map": "391542ad22ca56321d28b4fadf01c56c2c412f4dbe55d08efce67eb17a05d8f4",
   "mode": "arm64-only-no-installer",
   "native": {
+    "xbmc/addons/AddonManager.cpp": {
+      "after": "271b2753ca58422f1ec684e1bc62d754ae23341a4ce6a4f7c1fd43a55c595209",
+      "before": "a68ec0e614c7ab84aeba31be7884adeaf21fa91c5b50f490189645f410a92c49"
+    },
+    "xbmc/guilib/GUIBaseContainer.cpp": {
+      "after": "002c2ae5bb83f156afc785c6032a8b002ed8ea7ea74f1070b5abc83b4d93d933",
+      "before": "cb0e262c9cb58c56f6655955b6dc2999a2608523be9de582dabd82d3a0dfe0ae"
+    },
     "xbmc/guilib/GUIControlGroupList.cpp": {
       "after": "fe695751710b45b3337d858d099f804196c0887b43797ee78d85377e38c9edf7",
       "before": "b1115abec2823f31d5ef0e6cdd21133a9441e1bafd02c1405fb8461ab5ed1117"
+    },
+    "xbmc/guilib/listproviders/DirectoryProvider.cpp": {
+      "after": "8712fb46d98c3eab640469f017f7a9777da4b1390e7cef854c22564f1b914ce1",
+      "before": "496d7b61c8425050e9f707cd28fa41f1e792abcf8892f49d7259bd71cee3506f"
     }
   },
   "python": {

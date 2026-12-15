@@ -26,3 +26,94 @@
 +  }
 +#endif
    else if (event.m_id == ACTION_GESTURE_BEGIN)
+--- a/xbmc/addons/AddonManager.cpp
++++ b/xbmc/addons/AddonManager.cpp
+@@ -224,7 +224,7 @@
+         "eb37a5dc33b92ff93166ddb2c6761b88fb4d63ffd53a0a78c74319ad4f62a1ab");
+     registerBundled(
+-        "plugin.infinity.latestreleases", "0.1.1",
++        "plugin.infinity.latestreleases", "0.1.2",
+         {"addon.xml", "default.py", "identity.py"},
+-        "a5d95bc7d2cd3445015c11b23d80f234a5559f18e16226aa596d0ef0fd540c70");
++        "f9c88ebd50f4e1e59547fa4ae67b9bcf5a2caa48cdd76ef60fbe7053f729596d");
+   }
+ #endif
+--- a/xbmc/guilib/GUIBaseContainer.cpp
++++ b/xbmc/guilib/GUIBaseContainer.cpp
+@@ -1001,7 +1001,7 @@
+     ADDON::AddonPtr latest;
+     if (!CServiceBroker::GetAddonMgr().GetAddon("plugin.infinity.latestreleases", latest, ADDON::OnlyEnabled::CHOICE_YES) ||
+-        CUtil::GetFileDigest(latest->Path() + "/default.py", UTILITY::CDigest::Type::SHA256) != "80f01b189f2536ea4c5ef70dcbd2ba52addc5d61a1f5430285642c95c69b44c6" ||
++        CUtil::GetFileDigest(latest->Path() + "/default.py", UTILITY::CDigest::Type::SHA256) != "57fef68c4e65be86558d371fb900b0e8516ced88b5840a922b6cd516db0fcb06" ||
+         CUtil::GetFileDigest(latest->Path() + "/identity.py", UTILITY::CDigest::Type::SHA256) != "225ac23336701db63715583ca8b6716afa96bb9b738b4b99750d9a5bbd8ab223" ||
+-        CUtil::GetFileDigest(latest->Path() + "/addon.xml", UTILITY::CDigest::Type::SHA256) != "593fde032b33de94b2d49a704c43c8935107bd9a389141f743b11b0ca319c86f")
++        CUtil::GetFileDigest(latest->Path() + "/addon.xml", UTILITY::CDigest::Type::SHA256) != "73b970697cc16bd10d30c6904f25ec45da2d1d62025c6f10c4024a277eb244a9")
+     { trace("native.validate","infinity_source_identity_mismatch"); return restore(); }
+   }
+--- a/xbmc/guilib/listproviders/DirectoryProvider.cpp
++++ b/xbmc/guilib/listproviders/DirectoryProvider.cpp
+@@ -24,4 +24,5 @@
+ #include "filesystem/Directory.h"
+ #include "guilib/GUIComponent.h"
++#include "guilib/WindowIDs.h"
+ #include "guilib/GUIWindowManager.h"
+ #include "guilib/LocalizeStrings.h"
+@@ -72,4 +73,20 @@
+ }
+
++// Only the existing Home poster panels request this bounded projection.
++// Preserve the original URL on the job so Kodi's More action stays unlimited.
++static bool InfinityHomeReleases(int window, unsigned int limit, const std::string& url)
++{
++  constexpr char prefix[] = "plugin://plugin.infinity.latestreleases/?action=feed&section=";
++  constexpr size_t start = sizeof(prefix) - 1;
++  if (window != WINDOW_HOME || limit != 20 || url.compare(0, start, prefix) != 0)
++    return false;
++  size_t end = url.find('&', start);
++  const auto section = url.substr(start, end - start);
++  if (section != "movies" && section != "tvshows")
++    return false;
++  return end == std::string::npos ||
++         (url.compare(end, 8, "&reload=") == 0 && url.find('&', end + 1) == std::string::npos);
++}
++
+ class CDirectoryJob : public CJob
+ {
+@@ -118,5 +135,8 @@
+ #endif
+     CFileItemList items;
+-    const bool fetched = CDirectory::GetDirectory(m_timing.RequestUrl(m_url), items, "", DIR_FLAG_DEFAULTS);
++    std::string requestUrl = m_timing.RequestUrl(m_url);
++    if (m_sort.sortBy == SortByNone && InfinityHomeReleases(m_parentID, m_limit, m_url))
++      requestUrl += "&infinity_home=20";
++    const bool fetched = CDirectory::GetDirectory(requestUrl, items, "", DIR_FLAG_DEFAULTS);
+ #if defined(TARGET_ANDROID)
+     fetchEvidence.End();
+@@ -326,9 +346,8 @@
+     if (m_jobID)
+       CServiceBroker::GetJobManager()->CancelJob(m_jobID);
+-    // Startup can have 70+ low-priority widget directories queued. Promote
+-    // ONLY Infinity's two on-screen Add-on Rails to normal display priority.
+-    // Keep every other Kodi directory at its original low priority.
+-    const auto priority = InfinityIsAddonRailRequest(m_currentUrl)
+-                              ? CJob::PRIORITY_NORMAL : CJob::PRIORITY_LOW;
++    // Give the displayed Latest Releases row the same priority as the add-on rail.
++    const bool primary = InfinityIsAddonRailRequest(m_currentUrl) ||
++                         InfinityHomeReleases(m_parentID, m_currentLimit, m_currentUrl);
++    const auto priority = primary ? CJob::PRIORITY_NORMAL : CJob::PRIORITY_LOW;
+     m_jobID = CServiceBroker::GetJobManager()->AddJob(
+         new CDirectoryJob(m_currentUrl, m_target.GetLabel(m_parentID, false), m_currentSort,
+@@ -521,9 +540,10 @@
+   // A cancelled directory may finish after a section switch. OnJobComplete
+   // is invoked on the worker: publishing an old rail list here can overwrite
+-  // a newer active request or clear its job ID. Reject only obsolete *rail*
+-  // completions; leave every non-rail directory callback unchanged.
++  // a newer active request or clear its job ID. Include the two Home previews.
+   const auto* completed = static_cast<CDirectoryJob*>(job);
+   if ((InfinityIsAddonRailRequest(m_currentUrl) ||
+-       InfinityIsAddonRailRequest(completed->GetUrl())) &&
++       InfinityIsAddonRailRequest(completed->GetUrl()) ||
++       InfinityHomeReleases(m_parentID, m_currentLimit, m_currentUrl) ||
++       InfinityHomeReleases(m_parentID, m_currentLimit, completed->GetUrl())) &&
+       (jobID == 0 || jobID != m_jobID || completed->GetUrl() != m_currentUrl))
+   {

@@ -2,7 +2,8 @@
 import hashlib, json, subprocess, sys, tempfile
 from pathlib import Path
 here = Path(__file__).resolve().parent
-name, pins = next(iter(json.loads((here/'inputs.json').read_bytes())['native'].items()))
+name = 'xbmc/guilib/GUIControlGroupList.cpp'
+pins = json.loads((here/'inputs.json').read_bytes())['native'][name]
 fixture=r'''
 #include <cassert>
 #include <string>
@@ -65,7 +66,7 @@ with tempfile.TemporaryDirectory() as folder:
     f.write_bytes((Path(sys.argv[1])/name).read_bytes())
     for stage in ('before','after'):
         if stage=='after':
-            subprocess.run(['patch','-p1','--fuzz=0','--batch','-i',here/'native.patch'],cwd=folder,check=True)
+            subprocess.run(['patch','-p1','--fuzz=0','--batch'], input=(here/'native.patch').read_bytes().split(b'--- a/xbmc/addons/')[0],cwd=folder,check=True)
         assert hashlib.sha256(f.read_bytes()).hexdigest()==pins[stage]
         text=f.read_text()
         body=text[text.index('EVENT_RESULT CGUIControlGroupList::OnMouseEvent'):].split('\n}',1)[0]+'\n}'

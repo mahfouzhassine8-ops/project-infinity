@@ -32,7 +32,7 @@ def sources():
     assert (OUT / MAP).read_bytes() == (BASE / MAP).read_bytes()
     tree = BUILD / 'kodi'
     m = json.loads((BASE / MAP).read_bytes())
-    assert set(PLAN['native']) == {'xbmc/guilib/GUIControlGroupList.cpp'}
+    assert set(PLAN['native']) == {'xbmc/guilib/listproviders/DirectoryProvider.cpp', 'xbmc/guilib/GUIControlGroupList.cpp', 'xbmc/addons/AddonManager.cpp', 'xbmc/guilib/GUIBaseContainer.cpp'}
     for n, pins in PLAN['native'].items():
         assert m[n] == pins['before']
         m[n] = pins['after']
@@ -81,12 +81,15 @@ def link():
     assert b'/proc/self/fdinfo/' in binary
     assert len(list(Path(os.environ['BUILD_DIR']).rglob('GUIControlGroupList.cpp.o')))==1
     assert b'Infinity.DrawerOpen' in binary and b'Infinity.OptionalMotionAllowed' in binary
+    added_keys = [digest(HERE/'latest'/'default.py'), digest(HERE/'latest'/'addon.xml')]
+    assert all(pin.encode() in binary for pin in added_keys)
+    assert b'&infinity_home=20' in binary
     before,after=old.abi(BASE/'libkodi.so'),old.abi(engine)
     save('ABI.json',dict(removed=sorted(before[0]-after[0]),added=sorted(after[0]-before[0]),
         baseline_depends=sorted(before[1]),depends=sorted(after[1]),baseline_versions=before[2],versions=after[2]))
     assert before==after,'ABI difference'
     save('ARM64.json',dict(status='PASS_ARM64_LINK_AND_537_ABI',sha256=digest(engine),baseline=PLAN['engine'],
-        commit=os.environ['GITHUB_SHA'],reviewed=9419,retained=9418,symbols=len(before[0]),staged_map=PLAN['map'],
+        commit=os.environ['GITHUB_SHA'],reviewed=9419,retained=9415,symbols=len(before[0]),staged_map=PLAN['map'],
         python_objects=['ceval.o','import.o'],apk=False,fold_acceptance=False))
 if __name__=='__main__':
     gate()
