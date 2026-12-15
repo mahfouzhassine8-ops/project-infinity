@@ -1,0 +1,67 @@
+--- a/xbmc/addons/AddonManager.cpp
++++ b/xbmc/addons/AddonManager.cpp
+@@ -224,7 +224,7 @@
+         "eb37a5dc33b92ff93166ddb2c6761b88fb4d63ffd53a0a78c74319ad4f62a1ab");
+     registerBundled(
+-        "plugin.infinity.latestreleases", "0.1.2",
++        "plugin.infinity.latestreleases", "0.1.3",
+         {"addon.xml", "default.py", "identity.py"},
+-        "f9c88ebd50f4e1e59547fa4ae67b9bcf5a2caa48cdd76ef60fbe7053f729596d");
++        "998766a08158848bb23cb865f8a17e3882531c0f9df0e3b57894c1522bd734c1");
+   }
+ #endif
+--- a/xbmc/guilib/GUIBaseContainer.cpp
++++ b/xbmc/guilib/GUIBaseContainer.cpp
+@@ -1001,7 +1001,7 @@
+     ADDON::AddonPtr latest;
+     if (!CServiceBroker::GetAddonMgr().GetAddon("plugin.infinity.latestreleases", latest, ADDON::OnlyEnabled::CHOICE_YES) ||
+-        CUtil::GetFileDigest(latest->Path() + "/default.py", UTILITY::CDigest::Type::SHA256) != "57fef68c4e65be86558d371fb900b0e8516ced88b5840a922b6cd516db0fcb06" ||
++        CUtil::GetFileDigest(latest->Path() + "/default.py", UTILITY::CDigest::Type::SHA256) != "a6b5bbc398559f8302380f44eafbf75402658d39822f52210e0f9ff453ced565" ||
+         CUtil::GetFileDigest(latest->Path() + "/identity.py", UTILITY::CDigest::Type::SHA256) != "225ac23336701db63715583ca8b6716afa96bb9b738b4b99750d9a5bbd8ab223" ||
+-        CUtil::GetFileDigest(latest->Path() + "/addon.xml", UTILITY::CDigest::Type::SHA256) != "73b970697cc16bd10d30c6904f25ec45da2d1d62025c6f10c4024a277eb244a9")
++        CUtil::GetFileDigest(latest->Path() + "/addon.xml", UTILITY::CDigest::Type::SHA256) != "0ea2022cc5b859804bb2ae428c454cc42e4606e720aa4eb2d10b71922285bd55")
+     { trace("native.validate","infinity_source_identity_mismatch"); return restore(); }
+   }
+@@ -1450,4 +1450,27 @@
+     // Cancel touch
+     m_waitForScrollEnd = false;
++#if defined(TARGET_ANDROID)
++    // A wraplist's hover handler accumulates scroll velocity, not a hit
++    // index. Resolve the rendered Home slot before dispatching its action.
++    if (event.m_id == ACTION_MOUSE_LEFT_CLICK && GetParentID() == WINDOW_HOME &&
++        GetID() == 9000 && ControlType == GUICONTAINER_WRAPLIST && m_orientation == HORIZONTAL &&
++        m_items.size() >= 2 && m_items[0]->GetProperty("section").asString() == "movies" &&
++        m_items[1]->GetProperty("section").asString() == "tvshows")
++    {
++      const CPoint local = point - CPoint(m_posX, m_posY) - m_renderOffset;
++      if (m_gestureActive || !m_layout || !m_focusedLayout || local.x < 0 || local.y < 0 ||
++          local.x >= m_width || local.y >= m_height || !InsideLayout(m_layout, local))
++        return EVENT_RESULT_HANDLED;
++      const float width = m_layout->Size(HORIZONTAL);
++      if (width <= 0 || width != m_focusedLayout->Size(HORIZONTAL))
++        return EVENT_RESULT_HANDLED;
++      const int slot = static_cast<int>(floorf((local.x + m_scroller.GetValue()) / width));
++      m_analogScrollCount = 0.0f;
++      if (slot != GetOffset() + GetCursor())
++        ScrollToOffset(slot - GetCursor());
++      OnClick(event.m_id);
++      return EVENT_RESULT_HANDLED;
++    }
++#endif
+     int select = GetSelectedItem();
+     if (SelectItemFromPoint(point - CPoint(m_posX, m_posY)))
+@@ -1726,4 +1749,14 @@
+       Reset();
+       m_listProvider->Fetch(m_items);
++#if defined(TARGET_ANDROID)
++      // An empty wraplist starts with offset zero and cursor one. Until
++      // restoration that selects TV, queuing a second, unwanted provider job.
++      if (!current && GetParentID() == WINDOW_HOME && GetID() == 9000 &&
++          ControlType == GUICONTAINER_WRAPLIST && m_orientation == HORIZONTAL &&
++          GetCursor() == 1 && GetOffset() == 0 && m_items.size() >= 2 &&
++          m_items[0]->GetProperty("section").asString() == "movies" &&
++          m_items[1]->GetProperty("section").asString() == "tvshows")
++        SelectItem(0);
++#endif
+       SetPageControlRange();
+       // update the newly selected item

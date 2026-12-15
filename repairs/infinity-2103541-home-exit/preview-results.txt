@@ -1,0 +1,5 @@
+movies 411 -> 21 returned, 20 displayed. CPU fixture ms original/cold/hit 403.3 45.7 45.5
+tvshows 40 -> 21 returned, 20 displayed. CPU fixture ms original/cold/hit 32.7 41.9 35.7
+Full directory, exact routes, identifiers, resume, overflow, reload, expiry, invalidation, privacy and error cases passed.
+541 reproduced ['unobserved_raw_buffer_access', 'unobserved_raw_buffer_access'] via NamedTemporaryFile and File.__getattr__
+Corrected writer clean, closed before replace, collision safe, private mode, short write discarded. Raw access and real write errors still reported.

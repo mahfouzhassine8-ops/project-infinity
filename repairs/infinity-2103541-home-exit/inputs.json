@@ -1,0 +1,38 @@
+{
+  "baseline": {
+    "APK_sha256": "91f72cb9b7513d520455add6ebb1f90eefa6b7d35b67031b7a8ca23a7b550244",
+    "digest": "sha256:8f92de38e3d46f17e70f044f2ba5810ddf420e4785af7bc1f65985cf8b32d3f6",
+    "id": 16833205138,
+    "name": "Infinity539-Combined-OriginalSigned-49437798546-QA",
+    "run": 49437798546,
+    "size_in_bytes": 331024278,
+    "source": "a3fe1b66343f56faaf1faa1d2a246ba7ba3e6551",
+    "versionCode": 2103541,
+    "workflow_id": 397702717
+  },
+  "baseline_map": "fa242d5ecea8c8be728cd0a65b32778c4fdf1bb82267fed892853ef04a46d356",
+  "engine": "a58e811e431289a83b4c0daf39c04754505c0fec1301a9e4f988be939e7452c2",
+  "map": "504c8c5482a0f36037a1f4dcac27d102b8ae9ddf2c324e9106476205a7143535",
+  "mode": "arm64-only-no-installer",
+  "native": {
+    "xbmc/addons/AddonManager.cpp": {
+      "after": "f9eee4bf1d06efa59f07e936895668cce3d5776e2ba78d8c26eb769ef24bbff7",
+      "before": "271b2753ca58422f1ec684e1bc62d754ae23341a4ce6a4f7c1fd43a55c595209"
+    },
+    "xbmc/guilib/GUIBaseContainer.cpp": {
+      "after": "48b3aa08eefde8fabef4cb834d0c84acafad63d5f6df6ac5b0a006f7c250c834",
+      "before": "002c2ae5bb83f156afc785c6032a8b002ed8ea7ea74f1070b5abc83b4d93d933"
+    }
+  },
+  "python": {
+    "Python/ceval.c": {
+      "after": "a5b09f3471e420608b620e7729e3a98233f4fab9063fba25a23f4d4c44ec6e05",
+      "before": "a51d174a7ea36faac6955765a71c7c3e734eec3dc5012fb0bc0b5be25f079fcd"
+    },
+    "Python/import.c": {
+      "after": "8fa0c6333d4723ec4ae47237fcefd350111cf83bf0f1563dfca99dc51c55781a",
+      "before": "ea97f61e16b2ca6676d9bfa25e2b3604030b84d610911efe0f79681d10017875"
+    }
+  },
+  "python_sha512": "11e06f2ffe1f66888cb5b4e9f607de815294d6863a77eda6ec6d7c724ef158df9f51881f4a956d4a6fa973c2fb6fd031d495e3496e9b0bb53793fb1cc8434c63"
+}
