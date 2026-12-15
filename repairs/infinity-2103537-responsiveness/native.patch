@@ -1,6 +1,6 @@
 --- a/xbmc/guilib/GUIControlGroupList.cpp
 +++ b/xbmc/guilib/GUIControlGroupList.cpp
-@@ -14,2 +14,10 @@
+@@ -14,2 +14,11 @@
  #include "GUIMessage.h"
 +
 +#if defined(TARGET_ANDROID)
@@ -9,9 +9,10 @@
 +#include "guilib/GUIWindow.h"
 +#include "guilib/GUIWindowManager.h"
 +#include "guilib/WindowIDs.h"
++#include "utils/Variant.h"
 +#endif
  #include "guilib/guiinfo/GUIInfoLabels.h"
-@@ -577,2 +585,14 @@
+@@ -577,2 +586,14 @@
    }
 +#if defined(TARGET_ANDROID)
 +  // Infinity Home's overflowing vertical drawer can coast after a flick.
