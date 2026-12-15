@@ -1,0 +1,28 @@
+--- a/xbmc/guilib/GUIControlGroupList.cpp
++++ b/xbmc/guilib/GUIControlGroupList.cpp
+@@ -14,2 +14,10 @@
+ #include "GUIMessage.h"
++
++#if defined(TARGET_ANDROID)
++#include "ServiceBroker.h"
++#include "guilib/GUIComponent.h"
++#include "guilib/GUIWindow.h"
++#include "guilib/GUIWindowManager.h"
++#include "guilib/WindowIDs.h"
++#endif
+ #include "guilib/guiinfo/GUIInfoLabels.h"
+@@ -577,2 +585,14 @@
+   }
++#if defined(TARGET_ANDROID)
++  // Infinity Home's overflowing vertical drawer can coast after a flick.
++  // Keep Kodi in charge of velocity, reversal, interruption and clamping.
++  else if (event.m_id == ACTION_GESTURE_NOTIFY && GetParentID() == WINDOW_HOME + 1198 &&
++           GetID() == 1198899 && m_orientation == VERTICAL && m_totalSize > Size())
++  {
++    auto* home = CServiceBroker::GetGUI()->GetWindowManager().GetWindow(WINDOW_HOME);
++    if (home && home->GetProperty("Infinity.DrawerOpen").asString() == "true" &&
++        home->GetProperty("Infinity.OptionalMotionAllowed").asString() != "false")
++      return EVENT_RESULT_PAN_VERTICAL;
++  }
++#endif
+   else if (event.m_id == ACTION_GESTURE_BEGIN)

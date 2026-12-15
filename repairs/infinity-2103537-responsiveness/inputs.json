@@ -1,0 +1,34 @@
+{
+  "baseline": {
+    "APK_sha256": "00d3108b9a618c71c8a11a3694d9c36aa3d73c41edbec01297605d8479140201",
+    "digest": "sha256:4955d4f8d69dc504194c43c7e5bc48e1d49188e50f6103fca0c2ba73121e823e",
+    "id": 16824951198,
+    "name": "Infinity535-Combined-OriginalSigned-49420045761-QA",
+    "run": 49420045761,
+    "size_in_bytes": 330998069,
+    "source": "14b43061c377a883373e6d33a74d9191c3dc242d",
+    "versionCode": 2103537,
+    "workflow_id": 397702717
+  },
+  "baseline_map": "d5d0992959e58a920d392decb677fb0bf393adf93b35c044bb1b152473cd678b",
+  "engine": "484e0de2be730c44b90d16ecd91a47013c74d0ed669af68b5103e4ba0bee3ca8",
+  "map": "c042e529d9532c9dd5d043644f71b5c16512085bf3a03441b50b7a4c02c4e92b",
+  "mode": "arm64-only-no-installer",
+  "native": {
+    "xbmc/guilib/GUIControlGroupList.cpp": {
+      "after": "fe695751710b45b3337d858d099f804196c0887b43797ee78d85377e38c9edf7",
+      "before": "b1115abec2823f31d5ef0e6cdd21133a9441e1bafd02c1405fb8461ab5ed1117"
+    }
+  },
+  "python": {
+    "Python/ceval.c": {
+      "after": "a5b09f3471e420608b620e7729e3a98233f4fab9063fba25a23f4d4c44ec6e05",
+      "before": "a51d174a7ea36faac6955765a71c7c3e734eec3dc5012fb0bc0b5be25f079fcd"
+    },
+    "Python/import.c": {
+      "after": "8fa0c6333d4723ec4ae47237fcefd350111cf83bf0f1563dfca99dc51c55781a",
+      "before": "ea97f61e16b2ca6676d9bfa25e2b3604030b84d610911efe0f79681d10017875"
+    }
+  },
+  "python_sha512": "11e06f2ffe1f66888cb5b4e9f607de815294d6863a77eda6ec6d7c724ef158df9f51881f4a956d4a6fa973c2fb6fd031d495e3496e9b0bb53793fb1cc8434c63"
+}
