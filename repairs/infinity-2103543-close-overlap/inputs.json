@@ -1,0 +1,34 @@
+{
+  "baseline": {
+    "APK_sha256": "0dcefb916ce5bf801195d77e9903fa9e63f9206250000df4412cc21aad4d1f5a",
+    "digest": "sha256:f0e3ca9da306f040520373ba21b6de0bae9bbee9b0f2f7ac554e63577a75bb35",
+    "id": 16837606614,
+    "name": "Infinity541-Combined-OriginalSigned-49448722323-QA",
+    "run": 49448722323,
+    "size_in_bytes": 331030211,
+    "source": "e35f66f9980effb4c2a4c39d3abcb645e6d5dd40",
+    "versionCode": 2103543,
+    "workflow_id": 397702717
+  },
+  "baseline_map": "504c8c5482a0f36037a1f4dcac27d102b8ae9ddf2c324e9106476205a7143535",
+  "engine": "afbee543dff4a06459f8668de232f146dee6320b460393d7d8a56410e442378b",
+  "map": "3a26571336ed4d4fd8dc7ca2acc280d7e7336b083f6ee1d56dff38a1b9f7f063",
+  "mode": "arm64-only-no-installer",
+  "native": {
+    "xbmc/interfaces/python/InfinityPythonWriteHooks.h": {
+      "after": "959f677ed14a92f325b763d27e2b2bf130421851c4eb0faaf81c2004dcd604b7",
+      "before": "85e50b8bce196cb5d316533c78cf0779a8b33012ed6a52c4800cca66f927039a"
+    }
+  },
+  "python": {
+    "Python/ceval.c": {
+      "after": "a5b09f3471e420608b620e7729e3a98233f4fab9063fba25a23f4d4c44ec6e05",
+      "before": "a51d174a7ea36faac6955765a71c7c3e734eec3dc5012fb0bc0b5be25f079fcd"
+    },
+    "Python/import.c": {
+      "after": "8fa0c6333d4723ec4ae47237fcefd350111cf83bf0f1563dfca99dc51c55781a",
+      "before": "ea97f61e16b2ca6676d9bfa25e2b3604030b84d610911efe0f79681d10017875"
+    }
+  },
+  "python_sha512": "11e06f2ffe1f66888cb5b4e9f607de815294d6863a77eda6ec6d7c724ef158df9f51881f4a956d4a6fa973c2fb6fd031d495e3496e9b0bb53793fb1cc8434c63"
+}

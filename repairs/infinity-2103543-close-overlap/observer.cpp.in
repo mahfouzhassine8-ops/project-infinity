@@ -1,0 +1,102 @@
+// Isolated CPython 3.11.7, production observer, resource ledger and database barrier.
+#include <Python.h>
+#define INFINITY_SCRIPT_OBSERVER_HOST
+#define INFINITY_DATABASE_BARRIER_TEST
+#include "interfaces/python/InfinityPythonPersistence.h"
+#include "dbwrappers/InfinityDatabaseBarrier.h"
+#include <cassert>
+#include <iostream>
+#include <sys/resource.h>
+extern "C" int InfinityCommandCenterIdentityV1(const char*,char*,size_t,char*,size_t,unsigned int*) { abort(); }
+extern "C" int InfinityImportStopArmed(PyThreadState*) noexcept {return 0;}
+namespace L=InfinityScriptPersistence;
+namespace B=InfinityDatabaseBarrier;
+#include <thread>
+#include <atomic>
+extern "C" int __real_close(int);
+static int target=-1;
+static std::string leaf;
+static bool reached;
+static std::string test;
+extern "C" int __real_fsync(int);
+static bool syncFailed=false;
+extern "C" int __wrap_fsync(int fd){
+  if (test=="syncfail" && reached){errno=EIO;syncFailed=true;return -1;}
+  return __real_fsync(fd);
+}
+static void removeTracked(const std::string& path, bool dir=false) {
+  auto t = L::BeginProtectedOperation(21,{path},dir?"rmdir":"unlink");
+  const auto prior = L::protectedWriteToken;
+  L::protectedWriteToken = t;
+  assert(t && L::ProtectActualTargets(t,{path}));
+  assert((dir ? ::rmdir(path.c_str()) : ::unlink(path.c_str()))==0);
+  L::RecordRemovedNamespace(t);
+  L::EndProtectedOperation(t);
+  L::protectedWriteToken = prior;
+}
+extern "C" int __wrap_close(int fd) {
+  if(fd==target && fd>=0){
+    reached=true;
+    target=-1;
+    for(const auto& [id,v]:L::Get().protection.operations)
+      if(v.descriptor==fd)std::cout << v.operation << " paths="<< v.paths.size() << " mutable=" << (v.namespaceEffect==L::NamespaceEffect::MAY_MUTATE) << " ";
+    auto extra=test=="unknown"||test=="conflict"?L::BeginProtectedOperation(22,test=="unknown"?std::vector<std::string>{}:std::vector<std::string>{leaf},"close"):0;
+    std::thread removal([]{removeTracked(leaf);});removal.join();
+    if(extra)L::EndProtectedOperation(extra);
+  }
+  return __real_close(fd);
+}
+static void run(const char* code) {
+  if (PyRun_SimpleString(code)) {PyErr_Print();abort();}
+}
+int main(int argc, char**argv){
+  assert(argc==3);
+  const std::string mode=argv[1];
+  std::wstring library;
+  for (const unsigned char c:std::string(argv[2])) library+=c;
+  Py_SetPath(library.c_str());Py_DontWriteBytecodeFlag=1;Py_OptimizeFlag=1;Py_Initialize();
+  assert(std::strncmp(Py_GetVersion(),"3.11.7",6)==0);
+  auto* main=PyThreadState_Get();
+  auto* sub=Py_NewInterpreter();assert(sub);
+  auto* interp=sub->interp;
+  L::Admit(22,"script.infinityqa.locks:service.py");
+  auto* ctx=InfinityPythonPersistence::Start(22,interp);
+  if(PyErr_Occurred())PyErr_Print();
+  assert(ctx && ctx->observer);
+  test=mode;
+  char cwd[4096];assert(getcwd(cwd,sizeof(cwd)));
+  std::string parent=std::string(cwd)+"/profile";
+  std::string dir=parent+"/sessions/expired";
+  leaf=dir+"/state.json";
+  run("import io, os\nstream=open('profile/input','r')");
+  if(mode=="buffer")run("stream=open('profile/input','wb')");
+  if(mode=="overridden")run("stream.flush=lambda:None");
+  if(mode=="custom")run("class MyReader(io.TextIOWrapper): pass\nstream=MyReader(open('profile/input','rb'))");
+  if(mode=="write")run("stream=open('profile/input','w'); stream.write('preserve me')");
+  auto* d=PyModule_GetDict(PyImport_AddModule("__main__"));
+  target=PyObject_AsFileDescriptor(PyDict_GetItemString(d,"stream"));
+  assert(target>=0);
+  run("stream.close()");
+  assert(reached);
+  if(mode=="recreate"){
+    auto t=L::BeginProtectedOperation(22,{leaf},"open");
+    assert(t);L::EndProtectedOperation(t);
+  }
+  if(mode=="missing")assert(::rmdir(dir.c_str())==0);
+  else removeTracked(dir,true);
+  std::cout<<"context="<<L::NamespaceFailureEvidence(leaf,ENOENT)<<"\n";
+  if(mode=="write")run("assert open('profile/input','r').read()=='preserve me'");
+  InfinityPythonPersistence::Finish(ctx,sub);
+  assert(ctx->finalized);
+  Py_EndInterpreter(sub); PyThreadState_Swap(main);
+  InfinityPythonPersistence::End(ctx,interp);
+  if(mode=="pending")L::SetProtectedTransaction("sqlite:pending",parent+"/state",true);
+  if(mode=="dirty")L::SetProtectedBuffer(22,"pending",{parent+"/state"},true);
+  assert(L::BeginWriteProtection(73,{parent},{}));
+  assert(L::CloseParticipantWrites(73));
+  assert(B::Begin(73));
+  const bool ok=B::GetSnapshot().Ready() && B::Seal(73) && L::SealEssentialWrites(73) && L::EssentialWritesAuthorized(73);
+  if(mode=="syncfail")assert(syncFailed);
+  std::cout<<mode<<" authorized="<<ok<<std::endl;
+  for(auto& why:L::EssentialWrites().blockers)std::cout<<why<<"\n";
+}

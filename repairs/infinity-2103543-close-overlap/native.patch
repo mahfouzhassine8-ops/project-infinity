@@ -1,0 +1,27 @@
+--- a/xbmc/interfaces/python/InfinityPythonWriteHooks.h
++++ b/xbmc/interfaces/python/InfinityPythonWriteHooks.h
+@@ -420,6 +420,8 @@
+       if (target && PyLong_Check(target)) m_descriptor = static_cast<int>(PyLong_AsLong(target));
+     }
+-    if ((kind==BUFFER_FLUSH || kind==BUFFER_CLOSE || kind==TEXT_FLUSH || kind==TEXT_CLOSE) &&
+-        VerifiedCleanIo(self))m_paths={Ledger::NonPersistentTarget()};
++    const bool cleanStream =
++        (kind==BUFFER_FLUSH || kind==BUFFER_CLOSE || kind==TEXT_FLUSH || kind==TEXT_CLOSE) &&
++        VerifiedCleanIo(self);
++    if (cleanStream) m_paths={Ledger::NonPersistentTarget()};
+     const int writer = m_context ? m_context->id : -1;
+     // Unbuffered close changes descriptor identity, not file contents. Do not
+@@ -441,6 +443,12 @@
+     }
+     if (std::find(m_paths.begin(), m_paths.end(), "") != m_paths.end()) m_paths.clear();
++    // Nested FileIO.close invalidates the outer descriptor lease while the
++    // syscall releases the GIL. A verified clean built-in stream coordinates
++    // its tracked children. It cannot itself create or remove a directory entry.
++    // Descriptor invalidation and write admission still apply until return.
++    const bool cleanClose = cleanStream && m_context && m_descriptor >= 0 &&
++        (kind==BUFFER_CLOSE || kind==TEXT_CLOSE);
+     m_token = Ledger::BeginProtectedOperation(writer, m_paths, Specs()[kind].original.ml_name, false, false, m_descriptor,
+-        (kind==EXTENSION_CREATE || (m_paths.empty() && AuditedPathOperation(kind))) ?
++        (cleanClose || kind==EXTENSION_CREATE || (m_paths.empty() && AuditedPathOperation(kind))) ?
+           Ledger::NamespaceEffect::OBSERVED_CHILDREN : Ledger::NamespaceEffect::MAY_MUTATE);
+     m_allowed = m_token != 0;
