@@ -1,0 +1,7 @@
+# Follow-up for startup duplicate directory requests
+
+539 installed on the Fold. From Kodi startup, four preview invokers launched in the first 23 ms of Home initialization (+7.116 to +7.139). Eight preview invocations completed in all, four for each section. Two TV listings each spent about 22 s in the provider. Four movie calls spent 29–41 s. Two snapshot hits returned in under 700 ms within the add-on. The original visibility-only gate with an unconditional IsUpdating branch has no active-view or selected-section requirement during initial layout. Do not keep that fan-out. It occurs before the user has switched tabs.
+
+Only edit the eight Latest Releases skin conditions, the skin version and matching metadata. Select one layout and section before starting work. Preserve completed rows and keep legitimate in-flight requests during temporary visibility changes within that selection. Keep the existing drawer, animations, v0.1.2 feed, Android engine, whole provider pipeline, refresh policies and all other controls as signed. No new native compilation. The separate rejection from the drawer Movies shortcut must not be bypassed.
+
+Selected verification covers dispatch during initial visibility, active Movies and TV, transient updates, layout changes, other sections and unavailable services. Compare exact signed inputs and the eight expressions, preserve all action URLs, refresh markers and other controls. Verify signing and in-place update then observe Home timing, drawer and both tabs. No shutdown test or playback.
