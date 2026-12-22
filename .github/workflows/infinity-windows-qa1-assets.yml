@@ -1,0 +1,40 @@
+name: Attach verified Windows QA 1 files to its draft release
+on:
+  push:
+    branches: [infinity-windows-x64]
+    paths: [.github/workflows/infinity-windows-qa1-assets.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  attach:
+    if: github.repository == 'mahfouzhassine8-ops/project-infinity' && github.ref == 'refs/heads/infinity-windows-x64'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE: 369c44fd3ab9c76aa3e3021daeddaa0876f76313
+      TAG: infinity-windows-x64-qa-1
+    steps:
+      - name: Check immutable run, artifact and empty Windows-only draft
+        shell: bash
+        run: |
+          gh api "repos/$GH_REPO/actions/runs/51000831162" |
+            jq -e --arg sha "$SOURCE" '.head_sha==$sha and .head_branch=="infinity-windows-x64" and .conclusion=="success" and .path==".github/workflows/infinity-windows-x64.yml"'
+          gh api "repos/$GH_REPO/releases/492415639" |
+            jq -e --arg sha "$SOURCE" --arg tag "$TAG" '.draft and .prerelease and .target_commitish==$sha and .tag_name==$tag and (.assets | length)==0'
+          gh api "repos/$GH_REPO/actions/artifacts/17523225122/zip" > package.zip
+          echo 'fa30b68e2580e1d728f7ac596d16e46834638b8ea5455397cc8145eb442387c1  package.zip' | sha256sum -c -
+          unzip -q package.zip
+          mv cache/Infinity-Windows-2103545-inputs.zip build.log out/
+          cd out
+          echo '1160f8fb6fd7f242e73e7dcc53938079393aee0396d6eddf76cdf71bb9d1c3aa  SHA256SUMS.txt' | sha256sum -c -
+          sha256sum -c SHA256SUMS.txt
+          jq -e --arg sha "$SOURCE" '.source==$sha and .signature=="UNSIGNED" and .app_files_compared==8141' BUILD.json
+      - name: Upload only the reviewed files without overwriting assets or publishing
+        shell: bash
+        run: |
+          cd out
+          gh release upload "$TAG" Infinity-Windows-x64-QA.exe Infinity.exe SHA256SUMS.txt BUILD.md BUILD.json build.log \
+            INSTALL.txt SOURCE.md COMPATIBILITY.md COMPONENTS.json PAYLOAD.json Infinity-Windows-2103545-inputs.zip
