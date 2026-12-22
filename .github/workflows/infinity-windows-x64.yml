@@ -1,0 +1,49 @@
+name: Infinity Windows x64 QA
+on:
+  push:
+    branches: [infinity-windows-x64]
+    paths:
+      - windows-x64/**
+      - .github/workflows/infinity-windows-x64.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compile-and-package:
+    if: github.ref == 'refs/heads/infinity-windows-x64'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: windows-x64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover the allowlisted source bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p cache
+          if ! gh release download infinity-windows-x64-qa-1 -p 'Infinity-Windows-2103545-inputs.zip' -D cache; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16839178711/zip" > cache/source.zip
+            echo "2d7534ede03ad4d1eaa8b32706abf3aec42e50cfd53aa35108e3c58ae4033c8c  cache/source.zip" | sha256sum -c -
+            unzip -p cache/source.zip '*Original-Signer.apk' > cache/QA.apk
+          fi
+      - name: Compile and verify without launching the application
+        run: bash build.sh 2>&1 | tee build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Infinity-Windows-x64-QA-1-${{ github.sha }}
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            windows-x64/out/Infinity-Windows-x64-QA.exe
+            windows-x64/out/Infinity.exe
+            windows-x64/out/*.json
+            windows-x64/out/*.md
+            windows-x64/out/*.txt
+            windows-x64/build.log
+            windows-x64/cache/Infinity-Windows-2103545-inputs.zip

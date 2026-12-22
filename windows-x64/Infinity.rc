@@ -1,0 +1,26 @@
+#include <windows.h>
+1 ICON "Infinity.ico"
+1 VERSIONINFO
+ FILEVERSION 1,0,0,1
+ PRODUCTVERSION 1,0,0,1
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "FileDescription", "Infinity for Windows x64"
+   VALUE "FileVersion", "1.0.0.1"
+   VALUE "ProductName", "Infinity"
+   VALUE "ProductVersion", "1.0.0 QA 1"
+   VALUE "InternalName", "Infinity"
+   VALUE "OriginalFilename", "Infinity.exe"
+   VALUE "CompanyName", "Project Infinity"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END

@@ -1,0 +1,52 @@
+Infinity for Windows x64 | 1.0.0 QA 1 | Unsigned | Owner testing only
+
+Use Infinity-Windows-x64-QA.exe on Windows 11 x64. Infinity.exe is the
+installed launcher and needs the files beside it. No separate Kodi install,
+Android device, emulator or virtual machine is required.
+
+Before installation
+1. Download the installer and SHA256SUMS.txt from the dedicated Windows release.
+2. In PowerShell in the download folder, run
+   Get-FileHash .\Infinity-Windows-x64-QA.exe -Algorithm SHA256
+   Compare all 64 digits with the release. Stop if they differ. This QA build
+   has no Windows publisher signature. A checksum alone cannot prove identity.
+   Windows may show a warning. Do not disable Windows security protections.
+3. Close Kodi and any previous Infinity window. Run setup as your usual user.
+   Setup includes Microsoft Visual C++ x64. Windows may request permission
+   for that prerequisite. The desktop shortcut is optional.
+
+First use
+Select Infinity from Start. Use F2 on Home for the drawer, F3 for Video files,
+F4 for Infinity Search, F5 for local movies, F6 for local TV and F7 for settings.
+Use Video files > Add videos to select your own folders and set their content.
+A clean profile has no viewing history or provider credentials. Sign in through
+the supported provider itself. Press backslash to switch windowed/fullscreen.
+For controller setup use Settings > System > Input. Select the display, audio
+device and hardware decoding under Settings. Start with HDR on a capable screen.
+Physical operation and performance have not been verified.
+
+Storage and updates
+The private application folder is %LOCALAPPDATA%\Project Infinity\Windows
+The profile, logs, add-ons and cache live under Windows\portable_data.
+Settings and databases are under portable_data\userdata. The engine log is
+portable_data\kodi.log. Never start the private engine directly. Kodi and
+Infinity use separate profiles but share a single-instance lock.
+Use Start > Infinity > Check for Windows updates. It checks the Windows
+channel only when asked. It offers a release page for a newer build and
+never runs an installer automatically. Only use Infinity Windows packages.
+
+Backup and recovery
+With Infinity closed, copy the entire portable_data folder to a new dated
+folder under %LOCALAPPDATA%\Project Infinity\Backups. Retain the matching
+verified installer under Project Infinity\Recovery. Protect backups as private.
+If files are missing, reinstall the same verified build. Setup does not install
+files into portable_data. To revert, back up the current profile, remove only
+Infinity Windows x64 QA in Installed apps, and rename the retained portable_data
+folder to a unique dated name. Reinstall the previous verified Windows build
+and copy its matching backup back as portable_data before launching. Do not
+merge different database versions. QA 1 is the first Windows release and has
+no older Windows build to revert to. Uninstall preserves profiles and backups.
+
+Do not copy an Android .kodi tree here. Read COMPATIBILITY.md for the proposed
+migration path and what is unavailable in QA 1. Do not send logs with private
+media paths or account details without redaction.
